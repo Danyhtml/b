@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AURA.SYS — Аудит приватности и цифрового отпечатка</title>
+  <title>AURA.SYS — Точный аудит приватности, VPN и цифрового следа</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,22 +32,12 @@
       --bad-bg: rgba(240, 62, 62, 0.10);
       --bad-border: rgba(240, 62, 62, 0.34);
 
-      --accent: #E2E6EE;
       --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      background: var(--bg);
-      color-scheme: dark;
-      scroll-behavior: smooth;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color-scheme: dark; scroll-behavior: smooth; }
 
     body {
       background: var(--bg);
@@ -57,11 +47,9 @@
       line-height: 1.5;
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
       overflow-x: hidden;
     }
 
-    /* Subtle architectural dot matrix (zero GPU cost) */
     body::before {
       content: "";
       position: fixed;
@@ -74,19 +62,10 @@
       -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 70%, transparent 100%);
     }
 
-    body.critical-state {
-      --border-strong: rgba(240, 62, 62, 0.42);
-    }
-
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: var(--bg); }
     ::-webkit-scrollbar-thumb { background: #262B35; }
     ::-webkit-scrollbar-thumb:hover { background: #3A4252; }
-
-    .mono {
-      font-family: var(--font-mono);
-      font-variant-numeric: tabular-nums;
-    }
 
     /* ============================================================
        TOP INSTRUMENT RAIL
@@ -107,1099 +86,362 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 0;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
     .brand-mark {
-      width: 28px;
-      height: 28px;
+      width: 28px; height: 28px;
       border: 1px solid var(--border-strong);
       background: var(--surface);
-      display: grid;
-      place-items: center;
-      color: var(--text);
+      display: grid; place-items: center; color: var(--text);
     }
-
-    .brand-title {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-    }
-
-    .brand-title strong {
-      font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .brand-title span {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-3);
-    }
+    .brand-title { display: flex; align-items: baseline; gap: 10px; }
+    .brand-title strong { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+    .brand-title span { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
 
     .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.06em;
-      padding: 3px 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-2);
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em;
+      padding: 3px 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
     }
 
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--good);
-    }
-
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--good); }
     .status-dot.critical { background: var(--bad); }
-    .status-dot.scanning {
-      background: var(--warn);
-      animation: pulseOpacity 1s ease-in-out infinite;
-    }
+    .status-dot.scanning { background: var(--warn); animation: pulseOpacity 1s ease-in-out infinite; }
+    @keyframes pulseOpacity { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-    @keyframes pulseOpacity {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
+    .rail-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; }
 
-    .rail-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      padding: 8px 0;
-    }
-
-    /* Segmented Control */
     .segmented {
-      display: inline-flex;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 2px;
-      gap: 2px;
+      display: inline-flex; background: var(--surface); border: 1px solid var(--border); padding: 2px; gap: 2px; flex-wrap: wrap;
     }
-
     .seg-btn {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-3);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 5px 10px;
-      cursor: pointer;
-      transition: color 0.15s, background 0.15s, border-color 0.15s;
-      white-space: nowrap;
+      appearance: none; border: 1px solid transparent; background: transparent;
+      color: var(--text-3); font-family: var(--font-mono); font-size: 11px;
+      padding: 5px 9px; cursor: pointer; transition: all 0.15s; white-space: nowrap;
     }
-
     .seg-btn:hover { color: var(--text); }
-
-    .seg-btn.active {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .seg-btn.seg-danger.active {
-      background: var(--bad-bg);
-      color: var(--bad);
-      border-color: var(--bad-border);
-    }
+    .seg-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--border-strong); }
+    .seg-btn.seg-danger.active { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-border); }
+    .seg-btn.seg-vpn.active { background: var(--good-bg); color: var(--good); border-color: var(--good-border); }
 
     .btn {
-      appearance: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 6px 12px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: background 0.15s, border-color 0.15s, color 0.15s;
-      text-decoration: none;
-      white-space: nowrap;
+      appearance: none; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+      padding: 6px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.15s, border-color 0.15s; text-decoration: none; white-space: nowrap;
     }
-
-    .btn:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-strong);
-    }
-
-    .btn-accent {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-      font-weight: 600;
-    }
-    .btn-accent:hover {
-      background: #ffffff;
-      border-color: #ffffff;
-    }
-
-    .btn-critical {
-      background: var(--bad-bg);
-      color: #FF7878;
-      border-color: var(--bad-border);
-    }
-    .btn-critical:hover {
-      background: rgba(240, 62, 62, 0.18);
-      border-color: var(--bad);
-    }
+    .btn:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn-xs { padding: 3px 8px; font-size: 11px; font-family: var(--font-mono); }
+    .btn-accent { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+    .btn-accent:hover { background: #fff; border-color: #fff; }
+    .btn-critical { background: var(--bad-bg); color: #FF7878; border-color: var(--bad-border); }
+    .btn-critical:hover { background: rgba(240, 62, 62, 0.18); border-color: var(--bad); }
+    .btn-good { background: var(--good-bg); color: var(--good); border-color: var(--good-border); }
+    .btn-good:hover { background: rgba(45, 212, 134, 0.16); border-color: var(--good); }
 
     /* ============================================================
-       MAIN WORKSPACE CONTAINER
+       WORKSPACE & SCAN BAR
        ============================================================ */
-    .workspace {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 20px 24px 64px;
-    }
+    .workspace { max-width: 1440px; margin: 0 auto; padding: 20px 24px 64px; }
 
-    /* Micro Scan Bar */
     .scan-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 8px 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 8px 14px; background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 16px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-2);
     }
-
-    .scan-track {
-      flex: 1;
-      height: 2px;
-      background: var(--border);
-      overflow: hidden;
-    }
-
-    .scan-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--text);
-      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s;
-    }
+    .scan-track { flex: 1; height: 2px; background: var(--border); overflow: hidden; }
+    .scan-fill { height: 100%; width: 0%; background: var(--text); transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1); }
 
     /* ============================================================
-       HERO ARCHITECTURAL HAIRLINE MATRIX
+       HERO HAIRLINE MATRIX
        ============================================================ */
     .hero-frame {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
+      display: grid; grid-template-columns: 320px 1fr; gap: 1px;
+      background: var(--border); border: 1px solid var(--border); margin-bottom: 16px;
     }
-
-    @media (max-width: 1024px) {
-      .hero-frame { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 1024px) { .hero-frame { grid-template-columns: 1fr; } }
 
     .hero-dial-panel {
-      background: var(--surface);
-      padding: 28px 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      gap: 18px;
-      position: relative;
+      background: var(--surface); padding: 28px 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 18px;
     }
-
     .hero-dial-panel.is-critical {
       background: linear-gradient(180deg, rgba(240, 62, 62, 0.06) 0%, var(--surface) 60%);
     }
 
-    .dial-container {
-      position: relative;
-      width: 196px;
-      height: 196px;
-      display: grid;
-      place-items: center;
-    }
-
-    .dial-svg {
-      width: 196px;
-      height: 196px;
-    }
-
-    .dial-arc-track {
-      fill: none;
-      stroke: #1D212A;
-      stroke-width: 5;
-    }
-
+    .dial-container { position: relative; width: 196px; height: 196px; display: grid; place-items: center; }
+    .dial-svg { width: 196px; height: 196px; }
+    .dial-arc-track { fill: none; stroke: #1D212A; stroke-width: 5; }
     .dial-arc-fill {
-      fill: none;
-      stroke: var(--text);
-      stroke-width: 5;
-      stroke-linecap: butt;
-      transform: rotate(-90deg);
-      transform-origin: 100px 100px;
-      stroke-dasharray: 490.088;
-      stroke-dashoffset: 490.088;
-      transition: stroke-dashoffset 0.9s cubic-bezier(0.19, 1, 0.22, 1), stroke 0.35s ease;
+      fill: none; stroke: var(--text); stroke-width: 5; stroke-linecap: butt;
+      transform: rotate(-90deg); transform-origin: 100px 100px;
+      stroke-dasharray: 490.088; stroke-dashoffset: 490.088;
+      transition: stroke-dashoffset 0.85s cubic-bezier(0.19, 1, 0.22, 1), stroke 0.3s ease;
     }
 
-    .dial-readout {
-      position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-    }
+    .dial-readout { position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; }
+    .dial-val { font-size: 46px; font-weight: 600; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+    .dial-sub { margin-top: 6px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; color: var(--text-3); text-transform: uppercase; }
 
-    .dial-val {
-      font-family: var(--font-sans);
-      font-size: 46px;
-      font-weight: 600;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .dial-sub {
-      margin-top: 6px;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.12em;
-      color: var(--text-3);
-      text-transform: uppercase;
-    }
-
-    .verdict-block {
-      width: 100%;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
+    .verdict-block { width: 100%; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text);
+      display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono);
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+      padding: 4px 10px; border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
     }
-
     .tag-good { background: var(--good-bg); border-color: var(--good-border); color: var(--good); }
     .tag-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
     .tag-bad  { background: var(--bad-bg);  border-color: var(--bad-border);  color: var(--bad); }
 
-    .verdict-text {
-      font-size: 12.5px;
-      color: var(--text-2);
-      line-height: 1.5;
-      max-width: 270px;
-    }
+    .verdict-text { font-size: 12.5px; color: var(--text-2); line-height: 1.5; max-width: 270px; }
 
-    /* Right Hero Dossier */
-    .hero-dossier {
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-    }
-
+    .hero-dossier { background: var(--surface); display: flex; flex-direction: column; }
     .dossier-header {
-      padding: 20px 24px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      padding: 20px 24px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
     }
-
-    .identity-title {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .identity-kicker {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-3);
-    }
-
-    .identity-title h1 {
-      font-size: 21px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .identity-meta {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-2);
-    }
-
-    .dossier-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .identity-title { display: flex; flex-direction: column; gap: 4px; }
+    .identity-kicker { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); }
+    .identity-title h1 { font-size: 21px; font-weight: 600; letter-spacing: -0.02em; }
+    .identity-meta { font-family: var(--font-mono); font-size: 12px; color: var(--text-2); }
+    .dossier-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .kpi-matrix {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background: var(--border);
-      flex: 1;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); flex: 1;
     }
-
-    @media (max-width: 780px) {
-      .kpi-matrix { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 520px) {
-      .kpi-matrix { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 780px) { .kpi-matrix { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .kpi-matrix { grid-template-columns: 1fr; } }
 
     .kpi-cell {
-      background: var(--surface);
-      padding: 16px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      transition: background 0.15s;
+      background: var(--surface); padding: 16px 20px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 8px; transition: background 0.15s;
     }
-
     .kpi-cell:hover { background: var(--surface-hover); }
-
     .kpi-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-3);
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3);
     }
-
-    .kpi-val {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      word-break: break-word;
-    }
-
-    .kpi-sub {
-      font-size: 11.5px;
-      color: var(--text-2);
-    }
+    .kpi-val { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--text); word-break: break-word; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-2); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 
     /* ============================================================
-       AUDIT FACTORS BAR
+       AUDIT FACTORS & CONTROLS
        ============================================================ */
-    .audit-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 14px 20px;
-      margin-bottom: 16px;
-    }
-
+    .audit-bar { background: var(--surface); border: 1px solid var(--border); padding: 14px 20px; margin-bottom: 16px; }
     .audit-bar-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
     }
-
-    .audit-bar-head span {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-3);
-    }
-
-    .factor-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
+    .audit-bar-head span { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); }
+    .factor-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .factor {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      padding: 4px 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text-2);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      font-family: var(--font-mono); font-size: 11.5px; padding: 4px 10px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text-2);
+      display: inline-flex; align-items: center; gap: 8px;
     }
-
-    .factor strong { font-weight: 600; }
     .factor.f-plus  { border-color: var(--good-border); background: var(--good-bg); color: #8AE8B6; }
     .factor.f-minus { border-color: var(--bad-border);  background: var(--bad-bg);  color: #FF9494; }
     .factor.f-warn  { border-color: var(--warn-border); background: var(--warn-bg); color: #F9CF7A; }
 
-    /* ============================================================
-       FILTER & SEARCH CONTROL BAR
-       ============================================================ */
-    .controls-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    .filter-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px;
-    }
-
+    .controls-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filter-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
     .tab-btn {
-      appearance: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-2);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 500;
-      padding: 7px 13px;
-      cursor: pointer;
-      transition: all 0.15s;
+      appearance: none; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text-2); font-family: var(--font-sans); font-size: 12px; font-weight: 500;
+      padding: 7px 13px; cursor: pointer; transition: all 0.15s;
     }
-
     .tab-btn:hover { color: var(--text); border-color: var(--border-strong); }
-    .tab-btn.active {
-      background: var(--text);
-      color: var(--bg);
-      border-color: var(--text);
-      font-weight: 600;
-    }
+    .tab-btn.active { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
 
-    .search-wrap {
-      position: relative;
-      width: 280px;
-      max-width: 100%;
-    }
-
-    .search-wrap svg {
-      position: absolute;
-      left: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-3);
-      pointer-events: none;
-    }
-
+    .search-wrap { position: relative; width: 280px; max-width: 100%; }
+    .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
     .search-wrap input {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      padding: 7px 12px 7px 32px;
-      outline: none;
-      transition: border-color 0.15s;
+      width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      font-family: var(--font-mono); font-size: 12px; padding: 7px 12px 7px 32px; outline: none;
     }
-
     .search-wrap input:focus { border-color: var(--text-2); }
     .search-wrap input::placeholder { color: var(--text-3); }
 
     /* ============================================================
-       HAIRLINE TELEMETRY MODULES GRID
+       TELEMETRY PANELS
        ============================================================ */
-    .modules-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
+    .modules-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    @media (max-width: 960px) { .modules-grid { grid-template-columns: 1fr; } }
 
-    @media (max-width: 960px) {
-      .modules-grid { grid-template-columns: 1fr; }
-    }
-
-    .module-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-    }
-
+    .module-panel { background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; }
     .module-panel.hidden-panel { display: none; }
 
     .panel-head {
-      padding: 13px 18px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.015);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      padding: 13px 18px; border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, 0.015);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
+    .panel-title { display: flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em; }
+    .panel-index { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
 
-    .panel-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
+    .geo-action-bar {
+      padding: 10px 18px; border-bottom: 1px solid var(--border); background: #0B0D11;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
+    .geo-action-text { font-family: var(--font-mono); font-size: 11px; color: var(--text-2); }
 
-    .panel-index {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-3);
-    }
-
-    /* Embedded Visual Viewport (WebGL & Canvas) */
     .viewport-strip {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 12px 18px;
-      border-bottom: 1px solid var(--border);
-      background: #0A0C10;
-      flex-wrap: wrap;
+      display: flex; align-items: center; gap: 14px; padding: 12px 18px;
+      border-bottom: 1px solid var(--border); background: #0A0C10; flex-wrap: wrap;
     }
+    .viewport-frame { border: 1px solid var(--border-strong); background: #050608; line-height: 0; flex-shrink: 0; }
+    .viewport-info { flex: 1; min-width: 180px; }
+    .viewport-info strong { display: block; font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+    .viewport-info span { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); line-height: 1.45; }
 
-    .viewport-frame {
-      border: 1px solid var(--border-strong);
-      background: #050608;
-      line-height: 0;
-      flex-shrink: 0;
-    }
-
-    .viewport-info {
-      flex: 1;
-      min-width: 180px;
-    }
-
-    .viewport-info strong {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      margin-bottom: 2px;
-    }
-
-    .viewport-info span {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-3);
-      line-height: 1.45;
-    }
-
-    /* Key-Value Table Rows */
-    .ledger {
-      display: flex;
-      flex-direction: column;
-    }
-
+    .ledger { display: flex; flex-direction: column; }
     .ledger-row {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 9px 18px;
-      border-bottom: 1px solid rgba(32, 36, 45, 0.65);
-      transition: background 0.12s;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+      padding: 9px 18px; border-bottom: 1px solid rgba(32, 36, 45, 0.65); transition: background 0.12s;
     }
-
     .ledger-row:last-child { border-bottom: none; }
     .ledger-row:hover { background: var(--surface-hover); }
     .ledger-row.hidden-row { display: none; }
 
-    .ledger-key {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12.5px;
-      color: var(--text-2);
-      flex-shrink: 0;
-      max-width: 44%;
-    }
-
-    .ind {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .ledger-key { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2); flex-shrink: 0; max-width: 44%; }
+    .ind { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
     .ind-good { background: var(--good); }
     .ind-warn { background: var(--warn); }
     .ind-bad  { background: var(--bad); }
     .ind-info { background: #4E586B; }
 
-    .ledger-val-box {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      flex: 1;
-      min-width: 0;
-      text-align: right;
-    }
-
-    .ledger-val {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text);
-      word-break: break-word;
-      overflow-wrap: anywhere;
-    }
+    .ledger-val-box { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 1; min-width: 0; text-align: right; }
+    .ledger-val { font-family: var(--font-mono); font-size: 12px; color: var(--text); word-break: break-word; overflow-wrap: anywhere; }
 
     .copy-btn {
-      appearance: none;
-      border: none;
-      background: transparent;
-      color: var(--text-3);
-      cursor: pointer;
-      padding: 2px;
-      opacity: 0;
-      transition: opacity 0.15s, color 0.15s;
-      display: inline-flex;
-      flex-shrink: 0;
+      appearance: none; border: none; background: transparent; color: var(--text-3);
+      cursor: pointer; padding: 2px; opacity: 0; transition: opacity 0.15s, color 0.15s; display: inline-flex; flex-shrink: 0;
     }
-
-    .ledger-row:hover .copy-btn,
-    .copy-btn:focus-visible {
-      opacity: 1;
-    }
+    .ledger-row:hover .copy-btn, .copy-btn:focus-visible { opacity: 1; }
     .copy-btn:hover { color: var(--text); }
+    @media (hover: none) { .copy-btn { opacity: 0.7; } }
 
-    @media (hover: none) {
-      .copy-btn { opacity: 0.7; }
-    }
+    .fonts-box { padding: 12px 18px 16px; border-top: 1px solid var(--border); background: #0B0D11; }
+    .fonts-label { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
+    .font-grid { display: flex; flex-wrap: wrap; gap: 5px; max-height: 132px; overflow-y: auto; }
+    .font-chip { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
 
-    /* Fonts Matrix */
-    .fonts-box {
-      padding: 12px 18px 16px;
-      border-top: 1px solid var(--border);
-      background: #0B0D11;
-    }
-
-    .fonts-label {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-3);
-      margin-bottom: 8px;
-    }
-
-    .font-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      max-height: 132px;
-      overflow-y: auto;
-    }
-
-    .font-chip {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 2px 7px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-2);
-    }
-
-    /* Footer */
     .footer {
-      margin-top: 32px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-3);
+      margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-3);
     }
 
     /* ============================================================
-       ARCHITECTURAL THREAT MODAL (PRECISION HARDWARE ALERT)
+       ARCHITECTURAL THREAT MODAL
        ============================================================ */
     .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
+      position: fixed; inset: 0; z-index: 1000;
       background: rgba(4, 5, 7, 0.84);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.28s ease, visibility 0.28s ease;
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+      opacity: 0; visibility: hidden; transition: opacity 0.28s ease, visibility 0.28s ease;
     }
-
-    .modal-overlay.open {
-      opacity: 1;
-      visibility: visible;
-    }
+    .modal-overlay.open { opacity: 1; visibility: visible; }
 
     .modal-dialog {
-      width: 100%;
-      max-width: 680px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: #0D0F13;
-      border: 1px solid rgba(240, 62, 62, 0.45);
+      width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto;
+      background: #0D0F13; border: 1px solid rgba(240, 62, 62, 0.45);
       box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(240, 62, 62, 0.12);
-      position: relative;
-      transform: translateY(16px) scale(0.97);
-      opacity: 0;
+      position: relative; transform: translateY(16px) scale(0.97); opacity: 0;
       transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
     }
-
     .modal-dialog.is-warning {
       border-color: rgba(240, 168, 48, 0.45);
       box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(240, 168, 48, 0.12);
     }
+    .modal-overlay.open .modal-dialog { transform: translateY(0) scale(1); opacity: 1; }
 
-    .modal-overlay.open .modal-dialog {
-      transform: translateY(0) scale(1);
-      opacity: 1;
-    }
-
-    /* Top Precision Signal Line Sweep */
     .modal-signal-line {
-      height: 2px;
-      width: 100%;
-      background: var(--bad);
-      transform: scaleX(0);
-      transform-origin: center;
+      height: 2px; width: 100%; background: var(--bad);
+      transform: scaleX(0); transform-origin: center;
       transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s;
     }
     .modal-dialog.is-warning .modal-signal-line { background: var(--warn); }
     .modal-overlay.open .modal-signal-line { transform: scaleX(1); }
 
     .modal-top-bar {
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-3);
-      background: rgba(240, 62, 62, 0.04);
+      padding: 12px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: var(--font-mono); font-size: 11px; background: rgba(240, 62, 62, 0.04);
     }
     .modal-dialog.is-warning .modal-top-bar { background: rgba(240, 168, 48, 0.04); }
-
-    .modal-top-code {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--bad);
-      font-weight: 600;
-      letter-spacing: 0.08em;
-    }
+    .modal-top-code { display: flex; align-items: center; gap: 8px; color: var(--bad); font-weight: 600; letter-spacing: 0.08em; }
     .modal-dialog.is-warning .modal-top-code { color: var(--warn); }
 
     .modal-close {
-      appearance: none;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-2);
-      width: 28px;
-      height: 28px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: all 0.15s;
+      appearance: none; background: transparent; border: 1px solid var(--border); color: var(--text-2);
+      width: 28px; height: 28px; display: grid; place-items: center; cursor: pointer;
     }
     .modal-close:hover { border-color: var(--text-2); color: var(--text); }
 
-    .modal-body {
-      padding: 28px 28px 24px;
-    }
+    .modal-body { padding: 28px 28px 24px; }
+    .alert-header-row { display: flex; align-items: flex-start; gap: 18px; margin-bottom: 20px; }
 
-    .alert-header-row {
-      display: flex;
-      align-items: flex-start;
-      gap: 18px;
-      margin-bottom: 20px;
-    }
-
-    /* Animated Geometric Radar Shield */
-    .alert-emblem {
-      position: relative;
-      width: 60px;
-      height: 60px;
-      flex-shrink: 0;
-      display: grid;
-      place-items: center;
-    }
-
+    .alert-emblem { position: relative; width: 60px; height: 60px; flex-shrink: 0; display: grid; place-items: center; }
     .emblem-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      border: 1px solid rgba(240, 62, 62, 0.4);
+      position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(240, 62, 62, 0.4);
       animation: emblemExpand 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
     }
     .modal-dialog.is-warning .emblem-ring { border-color: rgba(240, 168, 48, 0.4); }
     .emblem-ring:nth-child(2) { animation-delay: 1.2s; }
+    @keyframes emblemExpand { 0% { transform: scale(0.7); opacity: 0.85; } 100% { transform: scale(1.45); opacity: 0; } }
 
-    @keyframes emblemExpand {
-      0% { transform: scale(0.7); opacity: 0.85; }
-      100% { transform: scale(1.45); opacity: 0; }
-    }
+    .emblem-svg path.draw-tri { stroke-dasharray: 120; stroke-dashoffset: 120; transition: stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s; }
+    .modal-overlay.open .emblem-svg path.draw-tri { stroke-dashoffset: 0; }
 
-    .emblem-svg path.draw-tri {
-      stroke-dasharray: 120;
-      stroke-dashoffset: 120;
-      transition: stroke-dashoffset 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
-    }
-    .modal-overlay.open .emblem-svg path.draw-tri {
-      stroke-dashoffset: 0;
-    }
-
-    .alert-headline h2 {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
+    .alert-headline h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 6px; }
     .alert-badge-line {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 3px 9px;
-      background: var(--bad-bg);
-      border: 1px solid var(--bad-border);
-      color: #FF7878;
-      margin-bottom: 10px;
+      display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+      padding: 3px 9px; background: var(--bad-bg); border: 1px solid var(--bad-border); color: #FF7878; margin-bottom: 10px;
     }
-    .modal-dialog.is-warning .alert-badge-line {
-      background: var(--warn-bg);
-      border-color: var(--warn-border);
-      color: #F7C973;
-    }
+    .modal-dialog.is-warning .alert-badge-line { background: var(--warn-bg); border-color: var(--warn-border); color: #F7C973; }
+    .alert-copy { font-size: 13px; color: var(--text-2); line-height: 1.55; }
 
-    .alert-copy {
-      font-size: 13px;
-      color: var(--text-2);
-      line-height: 1.55;
-    }
-
-    /* Exposed Telemetry Snapshot inside Modal */
     .leak-strip {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      margin: 18px 0 22px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); margin: 18px 0 22px;
     }
-
-    @media (max-width: 560px) {
-      .leak-strip { grid-template-columns: 1fr; }
-      .alert-header-row { flex-direction: column; }
-    }
-
-    .leak-cell {
-      background: #090A0D;
-      padding: 11px 14px;
-      opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-
+    @media (max-width: 560px) { .leak-strip { grid-template-columns: 1fr; } .alert-header-row { flex-direction: column; } }
+    .leak-cell { background: #090A0D; padding: 11px 14px; opacity: 0; transform: translateY(6px); transition: opacity 0.35s ease, transform 0.35s ease; }
     .modal-overlay.open .leak-cell:nth-child(1) { opacity: 1; transform: none; transition-delay: 0.16s; }
     .modal-overlay.open .leak-cell:nth-child(2) { opacity: 1; transform: none; transition-delay: 0.24s; }
     .modal-overlay.open .leak-cell:nth-child(3) { opacity: 1; transform: none; transition-delay: 0.32s; }
-
-    .leak-cell small {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-3);
-      margin-bottom: 3px;
-    }
-
-    .leak-cell span {
-      display: block;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: #FF8787;
-      word-break: break-word;
-    }
+    .leak-cell small { display: block; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 3px; }
+    .leak-cell span { display: block; font-family: var(--font-mono); font-size: 12px; font-weight: 600; color: #FF8787; word-break: break-word; }
     .modal-dialog.is-warning .leak-cell span { color: #F7C973; }
 
-    .rec-section-title {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-3);
-      margin-bottom: 10px;
-    }
-
-    .rec-list {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      margin-bottom: 22px;
-    }
-
-    @media (max-width: 580px) {
-      .rec-list { grid-template-columns: 1fr; }
-    }
-
-    .rec-item {
-      background: var(--surface);
-      padding: 13px 15px;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      transition: background 0.15s;
-    }
-
+    .rec-section-title { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin-bottom: 10px; }
+    .rec-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); margin-bottom: 22px; }
+    @media (max-width: 580px) { .rec-list { grid-template-columns: 1fr; } }
+    .rec-item { background: var(--surface); padding: 13px 15px; text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 9px; transition: background 0.15s; }
     .rec-item:hover { background: var(--surface-hover); }
-
-    .rec-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .rec-name {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .rec-badge {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      color: var(--good);
-    }
-
+    .rec-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .rec-name { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; }
+    .rec-badge { font-family: var(--font-mono); font-size: 10.5px; color: var(--good); }
     .rec-badge.base { color: var(--text-2); }
-
-    .rec-desc {
-      font-size: 11.5px;
-      color: var(--text-2);
-    }
-
-    .rec-meter {
-      height: 2px;
-      background: var(--border);
-      width: 100%;
-      overflow: hidden;
-    }
-
-    .rec-meter-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--good);
-      transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s;
-    }
-
+    .rec-desc { font-size: 11.5px; color: var(--text-2); }
+    .rec-meter { height: 2px; background: var(--border); width: 100%; overflow: hidden; }
+    .rec-meter-fill { height: 100%; width: 0%; background: var(--good); transition: width 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s; }
     .rec-meter-fill.base { background: var(--text-2); }
-
     .modal-overlay.open .rec-meter-fill[data-w="96"] { width: 96%; }
     .modal-overlay.open .rec-meter-fill[data-w="88"] { width: 88%; }
     .modal-overlay.open .rec-meter-fill[data-w="82"] { width: 82%; }
     .modal-overlay.open .rec-meter-fill[data-w="48"] { width: 48%; }
 
-    .modal-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .modal-hint { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
 
-    .modal-hint {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-3);
-    }
-
-    /* Toast */
     .toast {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 2000;
-      background: var(--surface-2);
-      border: 1px solid var(--border-strong);
-      color: var(--text);
-      padding: 8px 14px;
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      transform: translateY(12px);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.2s ease, opacity 0.2s ease;
+      position: fixed; bottom: 20px; right: 20px; z-index: 2000;
+      background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text);
+      padding: 8px 14px; font-family: var(--font-mono); font-size: 11.5px;
+      transform: translateY(12px); opacity: 0; pointer-events: none; transition: transform 0.2s ease, opacity 0.2s ease;
     }
     .toast.show { transform: translateY(0); opacity: 1; }
   </style>
@@ -1212,27 +454,32 @@
       <div class="brand">
         <div class="brand-mark">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect x="3" y="3" width="18" height="18"/>
-            <path d="M9 3v18M3 9h18"/>
+            <rect x="3" y="3" width="18" height="18"/><path d="M9 3v18M3 9h18"/>
           </svg>
         </div>
         <div class="brand-title">
           <strong>AURA.SYS</strong>
-          <span>TELEMETRY AUDITOR v4.2</span>
+          <span>AUDIT ENGINE v5.0</span>
         </div>
-        <span class="status-pill" id="topStatusPill">
+        <span class="status-pill">
           <span class="status-dot scanning" id="topStatusDot"></span>
           <span id="topStatusText">SCANNING</span>
         </span>
       </div>
 
       <div class="rail-actions">
-        <div class="segmented" title="Симуляция профилей браузеров для проверки алгоритма оценки">
+        <div class="segmented" title="Симуляция сценариев для проверки логики оценки">
           <button class="seg-btn active" data-sim="real">РЕАЛЬНЫЙ</button>
           <button class="seg-btn seg-danger" data-sim="yandex">ЯНДЕКС [0%]</button>
+          <button class="seg-btn seg-vpn" data-sim="vpn">VPN [GEO≠IP]</button>
           <button class="seg-btn" data-sim="chrome">CHROME</button>
           <button class="seg-btn" data-sim="hardened">TOR / BRAVE</button>
         </div>
+
+        <button class="btn" id="btnGeoPrompt" title="Запросить точную геолокацию (GPS/Wi-Fi) для сверки с IP">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Сверка Гео
+        </button>
 
         <button class="btn" id="btnRescan">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
@@ -1250,14 +497,14 @@
   <main class="workspace">
     <!-- Micro Scan Bar -->
     <div class="scan-strip">
-      <span id="scanLabel">Инициализация модулей сбора телеметрии...</span>
+      <span id="scanLabel">Запуск многослойного аудита...</span>
       <div class="scan-track"><div class="scan-fill" id="scanFill"></div></div>
       <span id="scanTime">0 ms</span>
     </div>
 
     <!-- Hero Architectural Matrix -->
     <section class="hero-frame">
-      <!-- Precision Calibrated Gauge -->
+      <!-- Dial Panel -->
       <div class="hero-dial-panel" id="heroDialPanel">
         <div class="dial-container">
           <svg class="dial-svg" viewBox="0 0 200 200">
@@ -1272,12 +519,11 @@
         </div>
 
         <div class="verdict-block">
-          <span class="tag" id="verdictTag">ОЖИДАНИЕ</span>
-          <p class="verdict-text" id="verdictText">Вычисляется энтропия и поверхность утечек...</p>
+          <span class="tag" id="verdictTag">АНАЛИЗ</span>
+          <p class="verdict-text" id="verdictText">Собираем телеметрию и проверяем блокировщики...</p>
         </div>
 
         <button class="btn btn-critical" id="btnShowThreat" style="display:none; width:100%; justify-content:center;">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           Показать предупреждение
         </button>
       </div>
@@ -1298,40 +544,48 @@
 
         <div class="kpi-matrix">
           <div class="kpi-cell">
-            <div class="kpi-head"><span>PUBLIC IP ADDRESS</span><span class="ind ind-info" id="dotIp"></span></div>
+            <div class="kpi-head"><span>PUBLIC IP &amp; ROUTE</span><span class="ind ind-info" id="dotIp"></span></div>
             <div class="kpi-val" id="kpiIp">—</div>
-            <div class="kpi-sub" id="kpiIpSub">Опрос маршрута...</div>
+            <div class="kpi-sub" id="kpiIpSub">Опрос провайдера...</div>
           </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-head"><span>VPN &amp; GEO CROSS-CHECK</span><span class="ind ind-info" id="dotVpn"></span></div>
+            <div class="kpi-val" id="kpiVpn">Проверка...</div>
+            <div class="kpi-sub">
+              <span id="kpiVpnSub">Сверка Geo ↔ IP</span>
+              <button class="btn btn-xs" id="btnKpiGeo" style="display:none;">Запросить Geo</button>
+            </div>
+          </div>
+
+          <div class="kpi-cell">
+            <div class="kpi-head"><span>ADBLOCK &amp; TRACKERS</span><span class="ind ind-info" id="dotAd"></span></div>
+            <div class="kpi-val" id="kpiAd">Тест 5 векторов...</div>
+            <div class="kpi-sub" id="kpiAdSub">DOM + Сеть</div>
+          </div>
+
           <div class="kpi-cell">
             <div class="kpi-head"><span>GRAPHICS RENDERER</span><span class="ind ind-info" id="dotGpu"></span></div>
             <div class="kpi-val" id="kpiGpu">—</div>
             <div class="kpi-sub" id="kpiGpuSub">WebGL / WebGPU</div>
           </div>
-          <div class="kpi-cell">
-            <div class="kpi-head"><span>DEVICE FINGERPRINT</span><span class="ind ind-warn"></span></div>
-            <div class="kpi-val" id="kpiFp">—</div>
-            <div class="kpi-sub" id="kpiFpSub">SHA-256 энтропия</div>
-          </div>
+
           <div class="kpi-cell">
             <div class="kpi-head"><span>WEBRTC ICE LEAK</span><span class="ind ind-info" id="dotRtc"></span></div>
             <div class="kpi-val" id="kpiRtc">—</div>
             <div class="kpi-sub" id="kpiRtcSub">STUN-кандидаты</div>
           </div>
+
           <div class="kpi-cell">
-            <div class="kpi-head"><span>CONTENT BLOCKER</span><span class="ind ind-info" id="dotAd"></span></div>
-            <div class="kpi-val" id="kpiAd">—</div>
-            <div class="kpi-sub" id="kpiAdSub">Фильтрация трекеров</div>
-          </div>
-          <div class="kpi-cell">
-            <div class="kpi-head"><span>COMPUTE &amp; DISPLAY</span><span class="ind ind-info" id="dotHw"></span></div>
-            <div class="kpi-val" id="kpiHw">—</div>
-            <div class="kpi-sub" id="kpiHwSub">CPU / RAM / Дисплей</div>
+            <div class="kpi-head"><span>DEVICE FINGERPRINT</span><span class="ind ind-warn"></span></div>
+            <div class="kpi-val" id="kpiFp">—</div>
+            <div class="kpi-sub" id="kpiFpSub">SHA-256 энтропия</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Score Breakdown Bar -->
+    <!-- Factors Bar -->
     <section class="audit-bar">
       <div class="audit-bar-head">
         <span>ФАКТОРЫ РАСЧЁТА ИНДЕКСА ПРИВАТНОСТИ</span>
@@ -1340,15 +594,15 @@
       <div class="factor-list" id="factorList"></div>
     </section>
 
-    <!-- Filter & Search -->
+    <!-- Controls -->
     <div class="controls-bar">
       <div class="filter-tabs" id="filterTabs">
         <button class="tab-btn active" data-filter="all">Все модули</button>
         <button class="tab-btn" data-filter="risks">Утечки и риски</button>
-        <button class="tab-btn" data-filter="network">Сеть и IP</button>
+        <button class="tab-btn" data-filter="network">Сеть, VPN и Гео</button>
         <button class="tab-btn" data-filter="hardware">GPU и Железо</button>
-        <button class="tab-btn" data-filter="fingerprint">Отпечатки</button>
-        <button class="tab-btn" data-filter="privacy">Политика и Защита</button>
+        <button class="tab-btn" data-filter="fingerprint">Отпечатки и Таймер</button>
+        <button class="tab-btn" data-filter="privacy">AdBlock и Защита</button>
       </div>
       <div class="search-wrap">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1359,28 +613,32 @@
     <!-- Telemetry Modules -->
     <section class="modules-grid" id="modulesGrid">
 
-      <!-- 01. Browser & Policy -->
+      <!-- 01. Browser & Security Context -->
       <article class="module-panel" data-category="privacy">
         <div class="panel-head">
           <div class="panel-title">
             <span class="panel-index">01</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-            <span>Браузер, Политика и Хранилища</span>
+            <span>Браузер, Политика и Контекст безопасности</span>
           </div>
           <span class="tag" id="tagBrowser">ПРОФИЛЬ</span>
         </div>
         <div class="ledger" id="ledgerBrowser"></div>
       </article>
 
-      <!-- 02. Network & WebRTC -->
+      <!-- 02. Network, VPN & Geolocation Cross-Check -->
       <article class="module-panel" data-category="network">
         <div class="panel-head">
           <div class="panel-title">
             <span class="panel-index">02</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            <span>Сеть, Маршрутизация и WebRTC</span>
+            <span>Сеть, VPN-анализатор и Сверка Геолокации</span>
           </div>
-          <span class="tag" id="tagNetwork">СЕТЬ</span>
+          <span class="tag" id="tagNetwork">СЕТЬ / VPN</span>
+        </div>
+        <div class="geo-action-bar">
+          <span class="geo-action-text" id="geoBarStatus">Разрешение геолокации позволяет точно сверить физические координаты с IP.</span>
+          <button class="btn btn-xs btn-good" id="btnModuleGeo">Запросить Geo-сверку</button>
         </div>
         <div class="ledger" id="ledgerNetwork"></div>
       </article>
@@ -1396,47 +654,43 @@
           <span class="tag" id="tagGpu">GPU</span>
         </div>
         <div class="viewport-strip">
-          <div class="viewport-frame">
-            <canvas id="webglCanvas" width="128" height="72"></canvas>
-          </div>
+          <div class="viewport-frame"><canvas id="webglCanvas" width="128" height="72"></canvas></div>
           <div class="viewport-info">
             <strong id="webglTitle">Исполнение WebGL-контекста</strong>
-            <span id="webglDesc">Считывание UNMASKED_RENDERER_WEBGL позволяет точно определить модель видеокарты и драйвер.</span>
+            <span>Извлечение UNMASKED_RENDERER_WEBGL раскрывает точную видеокарту и графический стек ОС.</span>
           </div>
         </div>
         <div class="ledger" id="ledgerGpu"></div>
       </article>
 
-      <!-- 04. Hardware & Sensors -->
+      <!-- 04. Hardware, Interfaces & Sensors -->
       <article class="module-panel" data-category="hardware">
         <div class="panel-head">
           <div class="panel-title">
             <span class="panel-index">04</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            <span>Вычислительные ресурсы и Периферия</span>
+            <span>Ресурсы, JS Heap и Аппаратные интерфейсы</span>
           </div>
           <span class="tag">ЖЕЛЕЗО</span>
         </div>
         <div class="ledger" id="ledgerHardware"></div>
       </article>
 
-      <!-- 05. Deep Fingerprints -->
+      <!-- 05. Fingerprints, Spectre Timer & Tamper Check -->
       <article class="module-panel" data-category="fingerprint">
         <div class="panel-head">
           <div class="panel-title">
             <span class="panel-index">05</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 0 0 8 11a4 4 0 1 1 8 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0 0 15.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 0 0 8 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/></svg>
-            <span>Векторные отпечатки (Canvas / Audio / Math)</span>
+            <span>Отпечатки, Подмена API и Защита от Spectre</span>
           </div>
-          <span class="tag" id="tagFp">ЭНТРОПИЯ</span>
+          <span class="tag">ЭНТРОПИЯ</span>
         </div>
         <div class="viewport-strip">
-          <div class="viewport-frame">
-            <canvas id="canvasPreview" width="220" height="54"></canvas>
-          </div>
+          <div class="viewport-frame"><canvas id="canvasPreview" width="220" height="54"></canvas></div>
           <div class="viewport-info">
             <strong id="canvasTitle">Образец Canvas 2D</strong>
-            <span id="canvasDesc">Двойной прогон отрисовки выявляет вмешательство (шум / рандомизацию) со стороны защитных механизмов.</span>
+            <span>Двойной рендер + проверка нативного кода выявляют антидетект-шум и подмену функций.</span>
           </div>
         </div>
         <div class="ledger" id="ledgerFp"></div>
@@ -1463,7 +717,7 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
             <span>Локаль, Синтез речи и Системные шрифты</span>
           </div>
-          <span class="tag" id="tagFonts">ШРИФТЫ</span>
+          <span class="tag">ШРИФТЫ</span>
         </div>
         <div class="ledger" id="ledgerLocale"></div>
         <div class="fonts-box">
@@ -1472,15 +726,15 @@
         </div>
       </article>
 
-      <!-- 08. Shields & Permissions -->
+      <!-- 08. Multi-Vector AdBlock & Permissions -->
       <article class="module-panel" data-category="privacy">
         <div class="panel-head">
           <div class="panel-title">
             <span class="panel-index">08</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="11" width="18" height="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span>Блокировщики, Хранилища и Permissions API</span>
+            <span>Многослойный тест AdBlock, Трекеры и Права</span>
           </div>
-          <span class="tag" id="tagShields">ЗАЩИТА</span>
+          <span class="tag" id="tagShields">ADBLOCK</span>
         </div>
         <div class="ledger" id="ledgerShields"></div>
       </article>
@@ -1488,23 +742,21 @@
     </section>
 
     <footer class="footer">
-      <span>AURA.SYS — 100% вычислений отпечатков (WebGL, Canvas, Audio, Fonts) выполняется локально без отправки на сервер.</span>
-      <span>Определение внешнего IP: ipwho.is / ipapi.co (read-only)</span>
+      <span>AURA.SYS — Локальный аудит телеметрии. Координаты и отпечатки не покидают ваш браузер.</span>
+      <span>IP-маршрутизация: ipwho.is / ipapi.co / ipinfo.io</span>
     </footer>
   </main>
 
-  <!-- ============================================================
-       ARCHITECTURAL THREAT ALERT MODAL
-       ============================================================ -->
+  <!-- Threat Modal -->
   <div class="modal-overlay" id="threatModal" role="dialog" aria-modal="true" aria-labelledby="modalHeadline">
     <div class="modal-dialog" id="modalDialog">
       <div class="modal-signal-line"></div>
       <div class="modal-top-bar">
         <div class="modal-top-code">
-          <span class="status-dot critical" id="modalDot"></span>
+          <span class="status-dot critical"></span>
           <span id="modalCode">SECURITY_ALERT // CRITICAL_EXPOSURE</span>
         </div>
-        <button class="modal-close" id="modalCloseBtn" aria-label="Закрыть окно">
+        <button class="modal-close" id="modalCloseBtn" aria-label="Закрыть">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
@@ -1524,35 +776,21 @@
           <div class="alert-headline">
             <div class="alert-badge-line" id="modalBadge">УРОВЕНЬ АНОНИМНОСТИ: 0%</div>
             <h2 id="modalHeadline">Обнаружен опасный браузер!</h2>
-            <p class="alert-copy" id="modalCopy">
-              Обнаружен Яндекс.Браузер. После обновления политики конфиденциальности уровень его защиты составляет 0%: встроенная телеметрия и отсутствие изоляции отпечатков полностью раскрывают устройство. Рекомендуется немедленно перейти на безопасный браузер (например, Google Chrome, Firefox или Brave).
-            </p>
+            <p class="alert-copy" id="modalCopy"></p>
           </div>
         </div>
 
         <div class="leak-strip">
-          <div class="leak-cell">
-            <small>Раскрытый IP</small>
-            <span id="modalLeakIp">—</span>
-          </div>
-          <div class="leak-cell">
-            <small>Видеокарта (GPU)</small>
-            <span id="modalLeakGpu">—</span>
-          </div>
-          <div class="leak-cell">
-            <small>Хэш устройства</small>
-            <span id="modalLeakFp">—</span>
-          </div>
+          <div class="leak-cell"><small>Раскрытый IP</small><span id="modalLeakIp">—</span></div>
+          <div class="leak-cell"><small>Видеокарта (GPU)</small><span id="modalLeakGpu">—</span></div>
+          <div class="leak-cell"><small>Хэш устройства</small><span id="modalLeakFp">—</span></div>
         </div>
 
         <div class="rec-section-title">РЕКОМЕНДУЕМЫЕ ВАРИАНТЫ ДЛЯ ПЕРЕХОДА</div>
-        <div class="rec-list" id="recList">
+        <div class="rec-list">
           <a class="rec-item" href="https://brave.com/download/" target="_blank" rel="noopener noreferrer">
             <div class="rec-top">
-              <span class="rec-name">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                Brave Browser
-              </span>
+              <span class="rec-name">Brave Browser</span>
               <span class="rec-badge">~88%</span>
             </div>
             <span class="rec-desc">Встроенная защита от отпечатков Canvas/WebGL и трекеров.</span>
@@ -1561,22 +799,16 @@
 
           <a class="rec-item" href="https://www.mozilla.org/firefox/new/" target="_blank" rel="noopener noreferrer">
             <div class="rec-top">
-              <span class="rec-name">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18c2.5 0 4-2 4-4.5S14.5 12 12 12"/></svg>
-                Mozilla Firefox
-              </span>
+              <span class="rec-name">Mozilla Firefox</span>
               <span class="rec-badge">~82%</span>
             </div>
-            <span class="rec-desc">Независимый движок Gecko, открытый код и поддержка uBlock Origin.</span>
+            <span class="rec-desc">Независимый движок Gecko, открытый код и uBlock Origin.</span>
             <div class="rec-meter"><div class="rec-meter-fill" data-w="82"></div></div>
           </a>
 
           <a class="rec-item" href="https://www.google.com/chrome/" target="_blank" rel="noopener noreferrer">
             <div class="rec-top">
-              <span class="rec-name">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="21.17" y1="8" x2="12" y2="8"/><line x1="3.95" y1="6.06" x2="8.54" y2="14"/><line x1="10.88" y1="21.94" x2="15.46" y2="14"/></svg>
-                Google Chrome
-              </span>
+              <span class="rec-name">Google Chrome</span>
               <span class="rec-badge base" id="chromeRecBadge">Базовая замена</span>
             </div>
             <span class="rec-desc" id="chromeRecDesc">Чистая альтернатива Яндексу без локальной телеметрии партнёров.</span>
@@ -1585,10 +817,7 @@
 
           <a class="rec-item" href="https://mullvad.net/browser" target="_blank" rel="noopener noreferrer">
             <div class="rec-top">
-              <span class="rec-name">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="11" width="18" height="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                Mullvad / Tor Browser
-              </span>
+              <span class="rec-name">Mullvad / Tor Browser</span>
               <span class="rec-badge">~96%</span>
             </div>
             <span class="rec-desc">Максимальная унификация отпечатка и блокировка утечек по умолчанию.</span>
@@ -1597,7 +826,7 @@
         </div>
 
         <div class="modal-footer">
-          <span class="modal-hint">ESC — закрыть и просмотреть полную телеметрию</span>
+          <span class="modal-hint">ESC — закрыть и изучить отчёт</span>
           <button class="btn btn-accent" id="modalDismissBtn">Перейти к полному отчёту</button>
         </div>
       </div>
@@ -1611,29 +840,31 @@
       'use strict';
 
       // ============================================================
-      // HELPERS: Escaping, SHA-256 + Fallback, Timeout
+      // UTILITIES & MATH
       // ============================================================
       const esc = (v) => String(v ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
-      const withTimeout = (p, ms, fb) => Promise.race([
-        p,
-        new Promise(res => setTimeout(() => res(fb), ms))
-      ]);
+      const withTimeout = (p, ms, fb) => Promise.race([p, new Promise(r => setTimeout(() => r(fb), ms))]);
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const rad = (x) => (x * Math.PI) / 180;
+        const dLat = rad(lat2 - lat1);
+        const dLon = rad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
 
       function toast(msg) {
         const el = document.getElementById('toast');
         el.textContent = msg;
         el.classList.add('show');
         clearTimeout(toast._t);
-        toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2100);
       }
 
-      // Pure JS SHA-256 fallback (file:// safe)
       function sha256Fallback(ascii) {
         const rr = (v, a) => (v >>> a) | (v << (32 - a));
         const maxWord = Math.pow(2, 32);
@@ -1657,11 +888,9 @@
         words[words.length] = (bitLen / maxWord) | 0;
         words[words.length] = bitLen;
         for (let j = 0; j < words.length;) {
-          const w = words.slice(j, j += 16);
-          const old = hash.slice(0);
+          const w = words.slice(j, j += 16), old = hash.slice(0);
           for (let i = 0; i < 64; i++) {
-            const w15 = w[i - 15], w2 = w[i - 2];
-            const a = hash[0], e = hash[4];
+            const w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
             const t1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
               (w[i] = i < 16 ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
             const t2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
@@ -1690,25 +919,15 @@
         return sha256Fallback(unescape(encodeURIComponent(str)));
       }
 
-      // Generate SVG precision ticks once
-      (function renderDialTicks() {
+      // Render Dial Ticks
+      (function renderTicks() {
         const g = document.getElementById('dialTicks');
-        const total = 60;
         let out = '';
-        for (let i = 0; i < total; i++) {
-          const deg = (i * 360) / total - 90;
-          const rad = (deg * Math.PI) / 180;
-          const major = i % 15 === 0;
-          const med = i % 5 === 0 && !major;
-          const r1 = 92;
-          const r2 = major ? 84 : (med ? 87 : 89);
-          const x1 = (100 + r1 * Math.cos(rad)).toFixed(2);
-          const y1 = (100 + r1 * Math.sin(rad)).toFixed(2);
-          const x2 = (100 + r2 * Math.cos(rad)).toFixed(2);
-          const y2 = (100 + r2 * Math.sin(rad)).toFixed(2);
-          const stroke = major ? '#4E5668' : '#262B36';
-          const sw = major ? '1.5' : '1';
-          out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${sw}"/>`;
+        for (let i = 0; i < 60; i++) {
+          const rad = ((i * 6 - 90) * Math.PI) / 180;
+          const major = i % 15 === 0, med = i % 5 === 0 && !major;
+          const r1 = 92, r2 = major ? 84 : (med ? 87 : 89);
+          out += `<line x1="${(100 + r1 * Math.cos(rad)).toFixed(2)}" y1="${(100 + r1 * Math.sin(rad)).toFixed(2)}" x2="${(100 + r2 * Math.cos(rad)).toFixed(2)}" y2="${(100 + r2 * Math.sin(rad)).toFixed(2)}" stroke="${major ? '#4E5668' : '#262B36'}" stroke-width="${major ? 1.5 : 1}"/>`;
         }
         g.innerHTML = out;
       })();
@@ -1716,32 +935,30 @@
       // ============================================================
       // STATE
       // ============================================================
-      let realTelemetry = null;
+      let realData = null;
       let simMode = 'real';
       let activeFilter = 'all';
       let webglState = { raf: null, visible: true, inView: true, renderFn: null };
 
       // ============================================================
-      // PARALLEL TELEMETRY COLLECTORS
+      // COLLECTORS
       // ============================================================
       async function collectBrowser() {
         const ua = navigator.userAgent || '';
         const uaData = navigator.userAgentData || null;
-        let brands = [];
-        let hi = {};
+        let brands = [], hi = {};
 
         if (uaData) {
           brands = uaData.brands || [];
           try {
             hi = await withTimeout(
               uaData.getHighEntropyValues(['architecture', 'bitness', 'platformVersion', 'fullVersionList']),
-              500,
-              {}
+              500, {}
             );
           } catch (_) {}
         }
 
-        const brandList = (hi.fullVersionList || brands);
+        const brandList = hi.fullVersionList || brands;
         const brandStr = brandList.map(b => `${b.brand} ${b.version}`).join(', ');
         const hasBrand = (s) => brandList.some(b => b.brand.toLowerCase().includes(s));
 
@@ -1756,62 +973,32 @@
         let id = 'unknown', name = 'Неизвестный браузер', engine = 'Неизвестно', version = '';
 
         if (/YaBrowser|YandexSearch|YaApp/i.test(ua) || hasBrand('yandex') || typeof window.yandex !== 'undefined') {
-          id = 'yandex';
-          name = 'Яндекс.Браузер';
-          engine = 'Blink (Yandex)';
-          version = matchVer(/YaBrowser\/([\d.]+)/) || 'Latest';
+          id = 'yandex'; name = 'Яндекс.Браузер'; engine = 'Blink (Yandex)'; version = matchVer(/YaBrowser\/([\d.]+)/) || 'Latest';
         } else if (isBrave || hasBrand('brave')) {
-          id = 'brave';
-          name = 'Brave Browser';
-          engine = 'Blink (Hardened)';
-          version = matchVer(/Chrome\/([\d.]+)/);
+          id = 'brave'; name = 'Brave Browser'; engine = 'Blink (Hardened)'; version = matchVer(/Chrome\/([\d.]+)/);
         } else if (/OPR\/|Opera|OPX\//i.test(ua) || hasBrand('opera')) {
-          id = 'opera';
-          name = /OPX\//i.test(ua) ? 'Opera GX' : 'Opera';
-          engine = 'Blink';
-          version = matchVer(/(?:OPR|OPX)\/([\d.]+)/);
+          id = 'opera'; name = /OPX\//i.test(ua) ? 'Opera GX' : 'Opera'; engine = 'Blink'; version = matchVer(/(?:OPR|OPX)\/([\d.]+)/);
         } else if (/Edg\/|EdgA\/|EdgiOS\//i.test(ua) || hasBrand('edge')) {
-          id = 'edge';
-          name = 'Microsoft Edge';
-          engine = 'Blink';
-          version = matchVer(/Edg(?:A|iOS)?\/([\d.]+)/);
+          id = 'edge'; name = 'Microsoft Edge'; engine = 'Blink'; version = matchVer(/Edg(?:A|iOS)?\/([\d.]+)/);
         } else if (/Vivaldi/i.test(ua)) {
-          id = 'vivaldi';
-          name = 'Vivaldi';
-          engine = 'Blink';
-          version = matchVer(/Vivaldi\/([\d.]+)/);
+          id = 'vivaldi'; name = 'Vivaldi'; engine = 'Blink'; version = matchVer(/Vivaldi\/([\d.]+)/);
         } else if (/DuckDuckGo/i.test(ua)) {
-          id = 'ddg';
-          name = 'DuckDuckGo';
-          engine = 'WebKit / Blink';
-          version = matchVer(/DuckDuckGo\/([\d.]+)/);
+          id = 'ddg'; name = 'DuckDuckGo'; engine = 'WebKit / Blink'; version = matchVer(/DuckDuckGo\/([\d.]+)/);
         } else if (/SamsungBrowser/i.test(ua)) {
-          id = 'samsung';
-          name = 'Samsung Internet';
-          engine = 'Blink';
-          version = matchVer(/SamsungBrowser\/([\d.]+)/);
+          id = 'samsung'; name = 'Samsung Internet'; engine = 'Blink'; version = matchVer(/SamsungBrowser\/([\d.]+)/);
         } else if (/Firefox|FxiOS/i.test(ua)) {
           const isUtc = Intl.DateTimeFormat().resolvedOptions().timeZone === 'UTC';
           const rounded = (window.innerWidth % 200 === 0 && window.innerHeight % 100 === 0);
           if (isUtc && rounded && navigator.plugins.length === 0) {
-            id = 'tor';
-            name = 'Tor / Mullvad Browser';
+            id = 'tor'; name = 'Tor / Mullvad Browser';
           } else {
-            id = 'firefox';
-            name = 'Mozilla Firefox';
+            id = 'firefox'; name = 'Mozilla Firefox';
           }
-          engine = 'Gecko';
-          version = matchVer(/(?:Firefox|FxiOS)\/([\d.]+)/);
+          engine = 'Gecko'; version = matchVer(/(?:Firefox|FxiOS)\/([\d.]+)/);
         } else if (/Chrome|CriOS/i.test(ua) && !/Edg|OPR|YaBrowser/i.test(ua)) {
-          id = 'chrome';
-          name = 'Google Chrome';
-          engine = 'Blink (V8)';
-          version = matchVer(/(?:Chrome|CriOS)\/([\d.]+)/);
+          id = 'chrome'; name = 'Google Chrome'; engine = 'Blink (V8)'; version = matchVer(/(?:Chrome|CriOS)\/([\d.]+)/);
         } else if (/Safari/i.test(ua) && !/Chrome|CriOS/i.test(ua)) {
-          id = 'safari';
-          name = 'Apple Safari';
-          engine = 'WebKit';
-          version = matchVer(/Version\/([\d.]+)/);
+          id = 'safari'; name = 'Apple Safari'; engine = 'WebKit'; version = matchVer(/Version\/([\d.]+)/);
         }
 
         let os = navigator.platform || 'Unknown';
@@ -1828,10 +1015,9 @@
           os = 'Linux';
         }
 
-        const arch = hi.architecture
-          ? `${hi.architecture} (${hi.bitness || '64'}-bit)`
-          : (navigator.platform || 'Не раскрыта');
+        const arch = hi.architecture ? `${hi.architecture} (${hi.bitness || '64'}-bit)` : (navigator.platform || 'Не раскрыта');
 
+        // Multi-signal Private / Incognito heuristic
         let storageQuota = 'Недоступно';
         let privateHeuristic = 'Обычный режим (или скрыто)';
         try {
@@ -1840,20 +1026,30 @@
             if (est && typeof est.quota === 'number') {
               const mb = Math.round(est.quota / (1024 ** 2));
               storageQuota = est.quota > 1024 ** 3 ? `${(est.quota / (1024 ** 3)).toFixed(2)} ГБ` : `${mb} МБ`;
-              if (mb > 0 && mb < 3000 && id !== 'firefox') {
-                privateHeuristic = 'Вероятно Инкогнито (урезанная квота)';
-              }
+              if (mb > 0 && mb < 4000) privateHeuristic = 'Вероятно Инкогнито (урезанная квота)';
             }
+          }
+          if (id === 'firefox' && !('serviceWorker' in navigator)) {
+            privateHeuristic = 'Приватное окно Firefox (ServiceWorker откл.)';
           }
         } catch (_) {}
 
+        // Automation / Headless signs
+        const autoKeys = ['__webdriver_evaluate', '__selenium_evaluate', '__fxdriver_evaluate', '_phantom', 'callPhantom', '__nightmare', 'domAutomation'];
+        const hasAutoArtifact = autoKeys.some(k => k in window);
+        const zeroOuter = window.outerWidth === 0 || window.outerHeight === 0;
+
         return {
-          id, name, version, engine, os, arch, ua,
+          id, name, version, engine, os, arch, ua, isBrave,
           brandStr: brandStr || 'Скрыто (Firefox / Safari)',
           dnt: navigator.doNotTrack === '1' || window.doNotTrack === '1',
           gpc: navigator.globalPrivacyControl === true,
           cookies: navigator.cookieEnabled,
-          webdriver: Boolean(navigator.webdriver),
+          webdriver: Boolean(navigator.webdriver) || hasAutoArtifact,
+          zeroOuter,
+          secureContext: Boolean(window.isSecureContext),
+          crossOriginIsolated: Boolean(window.crossOriginIsolated),
+          wasm: typeof WebAssembly === 'object',
           pdfViewer: Boolean(navigator.pdfViewerEnabled),
           referrer: document.referrer || 'Прямой заход',
           storageQuota,
@@ -1870,18 +1066,14 @@
         } : null;
 
         let ipData = {
-          ip: 'Скрыт / Заблокирован',
-          ipBlocked: true,
-          country: '—',
-          city: '—',
-          isp: '—',
-          asn: '—',
-          timezone: '—',
-          coords: '—',
+          ip: 'Скрыт / Заблокирован', ipBlocked: true,
+          country: '—', countryCode: '', city: '—',
+          isp: '—', asn: '—', timezone: '—',
+          lat: null, lon: null, coords: '—',
           source: 'Заблокировано или оффлайн'
         };
 
-        const getJson = async (url, ms = 3000) => {
+        const getJson = async (url, ms = 3200) => {
           const c = new AbortController();
           const t = setTimeout(() => c.abort(), ms);
           try {
@@ -1896,12 +1088,14 @@
           if (d && d.success !== false && d.ip) {
             ipData = {
               ip: d.ip, ipBlocked: false,
-              country: d.country || '—',
+              country: d.country || '—', countryCode: (d.country_code || '').toUpperCase(),
               city: `${d.city || '—'}${d.region ? ', ' + d.region : ''}`,
               isp: d.connection?.isp || d.connection?.org || '—',
               asn: d.connection?.asn ? `AS${d.connection.asn}` : '—',
               timezone: d.timezone?.id || '—',
-              coords: (d.latitude && d.longitude) ? `${d.latitude.toFixed(3)}, ${d.longitude.toFixed(3)}` : '—',
+              lat: typeof d.latitude === 'number' ? d.latitude : null,
+              lon: typeof d.longitude === 'number' ? d.longitude : null,
+              coords: (d.latitude && d.longitude) ? `${d.latitude.toFixed(4)}, ${d.longitude.toFixed(4)}` : '—',
               source: 'ipwho.is'
             };
           }
@@ -1913,11 +1107,11 @@
             if (d && d.ip) {
               ipData = {
                 ip: d.ip, ipBlocked: false,
-                country: d.country_name || d.country || '—',
+                country: d.country_name || d.country || '—', countryCode: (d.country_code || d.country || '').toUpperCase(),
                 city: `${d.city || '—'}${d.region ? ', ' + d.region : ''}`,
-                isp: d.org || '—',
-                asn: d.asn || '—',
-                timezone: d.timezone || '—',
+                isp: d.org || '—', asn: d.asn || '—', timezone: d.timezone || '—',
+                lat: typeof d.latitude === 'number' ? d.latitude : null,
+                lon: typeof d.longitude === 'number' ? d.longitude : null,
                 coords: (d.latitude && d.longitude) ? `${d.latitude}, ${d.longitude}` : '—',
                 source: 'ipapi.co'
               };
@@ -1927,12 +1121,25 @@
 
         if (ipData.ipBlocked) {
           try {
-            const d = await getJson('https://api.ipify.org?format=json');
+            const d = await getJson('https://ipinfo.io/json');
             if (d && d.ip) {
-              ipData.ip = d.ip;
-              ipData.ipBlocked = false;
-              ipData.source = 'ipify.org';
+              const [la, lo] = (d.loc || '').split(',').map(Number);
+              ipData = {
+                ip: d.ip, ipBlocked: false,
+                country: d.country || '—', countryCode: (d.country || '').toUpperCase(),
+                city: `${d.city || '—'}${d.region ? ', ' + d.region : ''}`,
+                isp: d.org || '—', asn: (d.org || '').split(' ')[0] || '—', timezone: d.timezone || '—',
+                lat: Number.isFinite(la) ? la : null, lon: Number.isFinite(lo) ? lo : null,
+                coords: d.loc || '—', source: 'ipinfo.io'
+              };
             }
+          } catch (_) {}
+        }
+
+        if (ipData.ipBlocked) {
+          try {
+            const d = await getJson('https://api.ipify.org?format=json');
+            if (d && d.ip) { ipData.ip = d.ip; ipData.ipBlocked = false; ipData.source = 'ipify.org'; }
           } catch (_) {}
         }
 
@@ -1940,43 +1147,120 @@
         const tzMismatch = !ipData.ipBlocked && ipData.timezone !== '—' && sysTz !== '—' &&
           ipData.timezone.toLowerCase() !== sysTz.toLowerCase();
 
-        return { online: navigator.onLine, connInfo, ipData, sysTz, tzMismatch };
+        // Hosting / VPN ASN heuristic
+        const ispStr = `${ipData.isp} ${ipData.asn}`.toLowerCase();
+        const datacenterIsp = /(mullvad|proton|nord|surfshark|expressvpn|cyberghost|private internet|m247|hetzner|ovh|digitalocean|linode|vultr|amazon|aws|google cloud|azure|cloudflare|datacamp|leaseweb|contabo|choopa|tzulo|hosting|vps|vpn|proxy|tor exit|server)/i.test(ispStr);
+
+        // Language vs IP country check (for non-English local languages)
+        const primaryLang = (navigator.language || '').toLowerCase();
+        const langHomeCountries = {
+          ru: ['RU', 'BY', 'KZ', 'KG', 'UA'], uk: ['UA'], de: ['DE', 'AT', 'CH'],
+          fr: ['FR', 'BE', 'CA', 'CH'], pl: ['PL'], tr: ['TR'], fi: ['FI'],
+          es: ['ES', 'MX', 'AR', 'CO'], it: ['IT'], ja: ['JP'], ko: ['KR'], zh: ['CN', 'TW', 'HK', 'SG']
+        };
+        const langPrefix = primaryLang.split('-')[0];
+        let langMismatch = false;
+        if (!ipData.ipBlocked && ipData.countryCode && langHomeCountries[langPrefix]) {
+          langMismatch = !langHomeCountries[langPrefix].includes(ipData.countryCode);
+        }
+
+        return { online: navigator.onLine, connInfo, ipData, sysTz, tzMismatch, datacenterIsp, langMismatch, primaryLang };
       }
 
       async function collectWebRTC() {
         const RTC = window.RTCPeerConnection || window.webkitRTCPeerConnection || window.mozRTCPeerConnection;
-        if (!RTC) return { supported: false, blocked: true, leaked: false, ips: [], status: 'WebRTC отключён' };
+        if (!RTC) return { supported: false, blocked: true, leaked: false, hostIps: [], srflxIps: [], mdns: [], status: 'WebRTC отключён' };
 
         return new Promise((resolve) => {
-          const ips = new Set(), mdns = new Set();
+          const hostIps = new Set(), srflxIps = new Set(), mdns = new Set();
           let pc, done = false;
           const finish = (override) => {
             if (done) return;
             done = true;
             try { if (pc) pc.close(); } catch (_) {}
-            const ipList = Array.from(ips);
-            const mdnsList = Array.from(mdns);
+            const hosts = Array.from(hostIps);
+            const srflx = Array.from(srflxIps);
+            const md = Array.from(mdns);
+            const allIps = [...new Set([...hosts, ...srflx])];
             const status = override || (
-              ipList.length ? `Утечка IP: ${ipList.join(', ')}` :
-              mdnsList.length ? 'Маскировка mDNS (.local)' :
+              allIps.length ? `Утечка IP: ${allIps.join(', ')}` :
+              md.length ? 'Маскировка mDNS (.local)' :
               'IP не раскрыты / Блок'
             );
-            resolve({ supported: true, blocked: ipList.length === 0, leaked: ipList.length > 0, ips: ipList, status });
+            resolve({
+              supported: true, blocked: allIps.length === 0, leaked: allIps.length > 0,
+              hostIps: hosts, srflxIps: srflx, mdns: md, ips: allIps, status
+            });
           };
+
           try {
-            pc = new RTC({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] });
+            pc = new RTC({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] });
             pc.createDataChannel('probe');
             pc.onicecandidate = (e) => {
               if (!e || !e.candidate) return;
               const s = e.candidate.candidate || '';
-              const v4 = s.match(/\b(\d{1,3}\.){3}\d{1,3}\b/g);
-              const md = s.match(/[a-f0-9-]+\.local\b/gi);
-              if (v4) v4.forEach(ip => { if (ip !== '0.0.0.0') ips.add(ip); });
-              if (md) md.forEach(m => mdns.add(m));
+              const ipMatches = s.match(/\b(\d{1,3}\.){3}\d{1,3}\b/g);
+              const mdMatches = s.match(/[a-f0-9-]+\.local\b/gi);
+              if (mdMatches) mdMatches.forEach(m => mdns.add(m));
+              if (ipMatches) {
+                ipMatches.forEach(ip => {
+                  if (ip === '0.0.0.0') return;
+                  if (s.includes('typ srflx')) srflxIps.add(ip);
+                  else hostIps.add(ip);
+                });
+              }
             };
             pc.createOffer().then(o => pc.setLocalDescription(o)).catch(() => finish('Заблокировано политикой'));
-            setTimeout(() => finish(), 1250);
+            setTimeout(() => finish(), 1300);
           } catch (_) { finish('Заблокировано браузером'); }
+        });
+      }
+
+      // Real Browser Geolocation API Probe
+      async function probeGeolocation(allowPrompt = true) {
+        let permState = 'unknown';
+        try {
+          if (navigator.permissions && navigator.permissions.query) {
+            const p = await withTimeout(navigator.permissions.query({ name: 'geolocation' }), 300, null);
+            if (p) permState = p.state;
+          }
+        } catch (_) {}
+
+        if (!navigator.geolocation) {
+          return { state: 'unsupported', permState, lat: null, lon: null, accuracy: null, error: 'Geolocation API недоступен' };
+        }
+        if (permState === 'denied') {
+          return { state: 'denied', permState, lat: null, lon: null, accuracy: null, error: 'Доступ запрещён пользователем' };
+        }
+        if (!allowPrompt && permState === 'prompt') {
+          return { state: 'prompt', permState, lat: null, lon: null, accuracy: null, error: 'Ожидает разрешения' };
+        }
+
+        return new Promise((resolve) => {
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              resolve({
+                state: 'granted',
+                permState: 'granted',
+                lat: pos.coords.latitude,
+                lon: pos.coords.longitude,
+                accuracy: Math.round(pos.coords.accuracy),
+                error: null
+              });
+            },
+            (err) => {
+              let msg = 'Не удалось определить';
+              if (err.code === 1) msg = 'Доступ отклонён (PERMISSION_DENIED)';
+              else if (err.code === 2) msg = 'Позиция недоступна (нет GPS/Wi-Fi)';
+              else if (err.code === 3) msg = 'Таймаут определения позиции';
+              resolve({
+                state: err.code === 1 ? 'denied' : 'error',
+                permState: err.code === 1 ? 'denied' : permState,
+                lat: null, lon: null, accuracy: null, error: msg
+              });
+            },
+            { enableHighAccuracy: false, timeout: 7500, maximumAge: 60000 }
+          );
         });
       }
 
@@ -2060,16 +1344,42 @@
             if (devs.length > 0) {
               mediaSummary = `${mic} микр. / ${cam} кам. / ${spk} вых.`;
               mediaExposed = true;
-            } else {
-              mediaSummary = 'Скрыто (0 устройств)';
+            } else mediaSummary = 'Скрыто (0 устройств)';
+          }
+        } catch (_) {}
+
+        // Hardware interfaces exposure (Chromium)
+        const hwApis = [];
+        if ('bluetooth' in navigator) hwApis.push('Bluetooth');
+        if ('usb' in navigator) hwApis.push('WebUSB');
+        if ('serial' in navigator) hwApis.push('WebSerial');
+        if ('hid' in navigator) hwApis.push('WebHID');
+
+        // Keyboard layout probe
+        let keyboardLayout = 'Скрыта / Не поддерживается';
+        try {
+          if (navigator.keyboard && navigator.keyboard.getLayoutMap) {
+            const map = await withTimeout(navigator.keyboard.getLayoutMap(), 300, null);
+            if (map && map.size > 0) {
+              const keys = ['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY'].map(k => map.get(k) || '?').join('');
+              keyboardLayout = `Доступна (${keys.toUpperCase()})`;
             }
+          }
+        } catch (_) {}
+
+        // JS Heap limit (Chromium)
+        let jsHeap = 'Скрыто';
+        try {
+          if (performance && performance.memory && performance.memory.jsHeapSizeLimit) {
+            const gb = (performance.memory.jsHeapSizeLimit / (1024 ** 3)).toFixed(2);
+            jsHeap = `Лимит ${gb} ГБ (использ. ${Math.round(performance.memory.usedJSHeapSize / (1024 ** 2))} МБ)`;
           }
         } catch (_) {}
 
         let gamepads = 0;
         try { if (navigator.getGamepads) gamepads = Array.from(navigator.getGamepads()).filter(Boolean).length; } catch (_) {}
 
-        return { cores, ram, touchPoints, battery, mediaSummary, mediaExposed, gamepads };
+        return { cores, ram, touchPoints, battery, mediaSummary, mediaExposed, hwApis, keyboardLayout, jsHeap, gamepads };
       }
 
       function collectScreen() {
@@ -2093,33 +1403,41 @@
         };
       }
 
+      function measureTimerPrecision() {
+        const diffs = [];
+        let prev = performance.now();
+        const start = prev;
+        while (diffs.length < 15 && (performance.now() - start) < 6) {
+          const cur = performance.now();
+          if (cur > prev) {
+            diffs.push(cur - prev);
+            prev = cur;
+          }
+        }
+        if (!diffs.length) return { stepStr: '>= 6 ms (грубое округление)', clamped: true };
+        const minStep = Math.min(...diffs);
+        const clamped = minStep >= 0.9;
+        return {
+          stepStr: `${minStep.toFixed(3)} мс (${clamped ? 'Защита от Spectre активна' : 'Высокая точность / риск Spectre'})`,
+          clamped
+        };
+      }
+
       async function collectFingerprints() {
         const drawSample = (canvas) => {
           const ctx = canvas.getContext('2d');
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           ctx.fillStyle = '#090B0F';
           ctx.fillRect(0, 0, canvas.width, canvas.height);
-
           const g = ctx.createLinearGradient(0, 0, 220, 54);
-          g.addColorStop(0, '#1C2536');
-          g.addColorStop(1, '#2D1D24');
-          ctx.fillStyle = g;
-          ctx.fillRect(4, 4, 212, 46);
-
+          g.addColorStop(0, '#1C2536'); g.addColorStop(1, '#2D1D24');
+          ctx.fillStyle = g; ctx.fillRect(4, 4, 212, 46);
           ctx.fillStyle = 'rgba(236, 238, 242, 0.85)';
-          ctx.beginPath();
-          ctx.arc(28, 27, 13, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = 'rgba(240, 62, 62, 0.72)';
-          ctx.fillRect(20, 18, 24, 18);
-
-          ctx.font = '600 12.5px Arial, sans-serif';
-          ctx.fillStyle = '#ECEEF2';
+          ctx.beginPath(); ctx.arc(28, 27, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(240, 62, 62, 0.72)'; ctx.fillRect(20, 18, 24, 18);
+          ctx.font = '600 12.5px Arial, sans-serif'; ctx.fillStyle = '#ECEEF2';
           ctx.fillText('AURA.SYS // FP-PROBE', 54, 24);
-
-          ctx.font = '10.5px monospace';
-          ctx.fillStyle = '#2DD486';
+          ctx.font = '10.5px monospace'; ctx.fillStyle = '#2DD486';
           ctx.fillText('VECT: 0x3.1415926535', 54, 40);
           return canvas.toDataURL();
         };
@@ -2137,9 +1455,7 @@
           } else {
             canvasHash = (await sha256(d1)).slice(0, 16).toUpperCase();
           }
-        } catch (_) {
-          canvasSpoofed = true;
-        }
+        } catch (_) { canvasSpoofed = true; }
 
         let audioHash = 'Заблокирован / Недоступен', audioBlocked = false;
         try {
@@ -2147,8 +1463,7 @@
           if (AC) {
             const ctx = new AC(1, 44100, 44100);
             const osc = ctx.createOscillator();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(10000, ctx.currentTime);
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(10000, ctx.currentTime);
             const comp = ctx.createDynamicsCompressor();
             comp.threshold.setValueAtTime(-50, ctx.currentTime);
             comp.knee.setValueAtTime(40, ctx.currentTime);
@@ -2184,10 +1499,21 @@
           Math.sinh(1), Math.tan(-1e300), Math.pow(Math.PI, -100)
         ].join('|'))).slice(0, 12).toUpperCase();
 
-        return { canvasHash, canvasSpoofed, audioHash, audioBlocked, rectsHash, mathHash };
+        // Native function tampering check (anti-detect / canvas blocker hook detection)
+        let apiTampered = false;
+        try {
+          const fnStr = Function.prototype.toString.call(HTMLCanvasElement.prototype.toDataURL);
+          const glStr = Function.prototype.toString.call(WebGLRenderingContext.prototype.getParameter);
+          if (!fnStr.includes('[native code]') || !glStr.includes('[native code]')) {
+            apiTampered = true;
+          }
+        } catch (_) {}
+
+        const timer = measureTimerPrecision();
+
+        return { canvasHash, canvasSpoofed, audioHash, audioBlocked, rectsHash, mathHash, apiTampered, timer };
       }
 
-      // Optimized batched font probing: single layout pass (zero layout thrashing)
       function collectFontsAndLocale() {
         const testFonts = [
           'Arial', 'Arial Black', 'Calibri', 'Cambria', 'Candara', 'Comic Sans MS',
@@ -2207,44 +1533,27 @@
 
           const baseSpans = baseFonts.map(bf => {
             const s = document.createElement('span');
-            s.style.cssText = spanStyle;
-            s.style.fontFamily = bf;
-            s.textContent = 'mmmmmmmmmmlli1234567890';
-            wrap.appendChild(s);
-            return { bf, s };
+            s.style.cssText = spanStyle; s.style.fontFamily = bf; s.textContent = 'mmmmmmmmmmlli1234567890';
+            wrap.appendChild(s); return { bf, s };
           });
 
           const testNodes = testFonts.map(font => {
             const checks = baseFonts.map(bf => {
               const s = document.createElement('span');
-              s.style.cssText = spanStyle;
-              s.style.fontFamily = `'${font}', ${bf}`;
-              s.textContent = 'mmmmmmmmmmlli1234567890';
-              wrap.appendChild(s);
-              return { bf, s };
+              s.style.cssText = spanStyle; s.style.fontFamily = `'${font}', ${bf}`; s.textContent = 'mmmmmmmmmmlli1234567890';
+              wrap.appendChild(s); return { bf, s };
             });
             return { font, checks };
           });
 
-          // Single write
           document.body.appendChild(wrap);
-
-          // Single batched read
           const baseDims = {};
-          baseSpans.forEach(({ bf, s }) => {
-            baseDims[bf] = `${s.offsetWidth}x${s.offsetHeight}`;
-          });
-
+          baseSpans.forEach(({ bf, s }) => { baseDims[bf] = `${s.offsetWidth}x${s.offsetHeight}`; });
           testNodes.forEach(({ font, checks }) => {
             for (const { bf, s } of checks) {
-              if (`${s.offsetWidth}x${s.offsetHeight}` !== baseDims[bf]) {
-                detected.push(font);
-                break;
-              }
+              if (`${s.offsetWidth}x${s.offsetHeight}` !== baseDims[bf]) { detected.push(font); break; }
             }
           });
-
-          // Single cleanup
           document.body.removeChild(wrap);
         } catch (_) {}
 
@@ -2259,46 +1568,98 @@
         const off = -new Date().getTimezoneOffset() / 60;
 
         return {
-          fonts: detected,
-          fontsCount: detected.length,
-          voicesCount: voices.length,
-          voicesSample: voices.slice(0, 3).join(', ') || 'Скрыто / 0 голосов',
+          fonts: detected, fontsCount: detected.length,
+          voicesCount: voices.length, voicesSample: voices.slice(0, 3).join(', ') || 'Скрыто / 0 голосов',
           languages: (navigator.languages || [navigator.language]).join(', '),
-          locale: intl.locale || '—',
-          calendar: intl.calendar || '—',
-          numberingSystem: intl.numberingSystem || '—',
-          tzOffset: `UTC${off >= 0 ? '+' : ''}${off}`
+          locale: intl.locale || '—', calendar: intl.calendar || '—',
+          numberingSystem: intl.numberingSystem || '—', tzOffset: `UTC${off >= 0 ? '+' : ''}${off}`
         };
       }
 
-      async function collectShields(networkOnline) {
-        let adblockDetected = false;
-        let adblockMethod = 'Не обнаружен';
-        try {
-          const bait = document.createElement('div');
-          bait.className = 'adsbox ad-banner pub_300x250 advertisement sponsored-ad';
-          bait.id = 'ad-header-banner';
-          bait.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:10px;height:10px;';
-          bait.innerHTML = '&nbsp;';
-          document.body.appendChild(bait);
-          const cs = getComputedStyle(bait);
-          if (bait.offsetHeight === 0 || cs.display === 'none' || cs.visibility === 'hidden') {
-            adblockDetected = true;
-            adblockMethod = 'Активен (DOM/CSS-блокировка)';
-          }
-          document.body.removeChild(bait);
-        } catch (_) {}
-
-        if (!adblockDetected && networkOnline) {
+      // ============================================================
+      // MULTI-LAYER PRECISION ADBLOCK DETECTOR (ZERO GUESSWORK)
+      // ============================================================
+      async function collectShields(ipWasFetched) {
+        // 1. Connectivity control check (so offline isn't mistaken for AdBlock)
+        let hasNet = ipWasFetched;
+        if (!hasNet && navigator.onLine) {
           try {
             const c = new AbortController();
-            const t = setTimeout(() => c.abort(), 1200);
-            await fetch('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js', { mode: 'no-cors', signal: c.signal, cache: 'no-store' });
+            const t = setTimeout(() => c.abort(), 1600);
+            await fetch('https://www.gstatic.com/generate_204', { mode: 'no-cors', signal: c.signal, cache: 'no-store' });
             clearTimeout(t);
+            hasNet = true;
+          } catch (_) {}
+        }
+
+        // 2. Async DOM Cosmetic Filtering (130ms wait for uBlock/AdGuard MutationObservers)
+        let domBlockedCount = 0;
+        const domTotal = 4;
+        try {
+          const host = document.createElement('div');
+          host.style.cssText = 'position:fixed;bottom:0;left:0;width:320px;height:60px;opacity:0.001;pointer-events:none;z-index:-1;overflow:hidden;';
+          host.innerHTML = `
+            <div class="adsbox ad-banner pub_300x250" style="width:300px;height:40px;">ad</div>
+            <ins class="adsbygoogle" data-ad-client="ca-pub-0000000000000000" style="display:block;width:300px;height:40px;">ad</ins>
+            <div id="yandex_rtb_R-A-000000-1" class="b-banner ad_box" style="width:300px;height:40px;">ad</div>
+            <div class="sponsored-content banner_ad text-ad-links" style="width:120px;height:30px;">ad</div>
+          `;
+          document.body.appendChild(host);
+          await new Promise(res => setTimeout(() => requestAnimationFrame(res), 130));
+
+          Array.from(host.children).forEach(el => {
+            const cs = getComputedStyle(el);
+            const rect = el.getBoundingClientRect();
+            if (cs.display === 'none' || cs.visibility === 'hidden' || el.offsetHeight === 0 || rect.height === 0 || parseFloat(cs.opacity) === 0) {
+              domBlockedCount++;
+            }
+          });
+          document.body.removeChild(host);
+        } catch (_) {}
+
+        // 3. Network Endpoint Probes (Google Ads, DoubleClick, GTM, Yandex Metrika)
+        const probeFetch = async (url) => {
+          if (!hasNet) return null; // inconclusive if offline
+          try {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), 2000);
+            await fetch(url, { mode: 'no-cors', signal: c.signal, cache: 'no-store' });
+            clearTimeout(t);
+            return false; // reachable = NOT blocked
           } catch (_) {
-            adblockDetected = true;
-            adblockMethod = 'Активен (Сетевая блокировка)';
+            return true; // blocked by client / DNS / firewall
           }
+        };
+
+        const [blkGoogleAds, blkDoubleClick, blkGtm, blkMetrika] = await Promise.all([
+          probeFetch('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),
+          probeFetch('https://ad.doubleclick.net/ddm/activity/src=0'),
+          probeFetch('https://www.googletagmanager.com/gtag/js?id=G-00000000'),
+          probeFetch('https://mc.yandex.ru/metrika/tag.js')
+        ]);
+
+        const netResults = [blkGoogleAds, blkDoubleClick, blkGtm, blkMetrika].filter(v => v !== null);
+        const netBlockedCount = netResults.filter(Boolean).length;
+
+        const cosmeticBlocked = domBlockedCount > 0;
+        let adblockStatus = 'none'; // 'full' | 'partial' | 'dns' | 'none' | 'offline'
+        let adblockLabel = 'Не обнаружен (0/5 векторов)';
+
+        if (!hasNet && !cosmeticBlocked) {
+          adblockStatus = 'offline';
+          adblockLabel = 'Нет сети для сетевых проб (DOM чист)';
+        } else if (cosmeticBlocked && netBlockedCount >= 1) {
+          adblockStatus = 'full';
+          adblockLabel = `Активен (${domBlockedCount}/${domTotal} DOM + ${netBlockedCount}/${netResults.length} Сеть)`;
+        } else if (cosmeticBlocked) {
+          adblockStatus = 'full';
+          adblockLabel = `Активен (Косметический DOM-фильтр: ${domBlockedCount}/${domTotal})`;
+        } else if (netBlockedCount >= 2) {
+          adblockStatus = 'dns';
+          adblockLabel = `Активен (Сетевая/DNS фильтрация: ${netBlockedCount}/${netResults.length})`;
+        } else if (netBlockedCount === 1) {
+          adblockStatus = 'partial';
+          adblockLabel = `Частичная защита (${netBlockedCount}/${netResults.length} трекеров)`;
         }
 
         const perms = {};
@@ -2317,8 +1678,21 @@
         try { indexedDbOk = Boolean(window.indexedDB); } catch (_) {}
 
         return {
-          adblockDetected,
-          adblockMethod,
+          hasNet,
+          domBlockedCount,
+          domTotal,
+          probes: {
+            googleAds: blkGoogleAds,
+            doubleClick: blkDoubleClick,
+            gtm: blkGtm,
+            metrika: blkMetrika
+          },
+          netBlockedCount,
+          netTotal: netResults.length,
+          adblockDetected: adblockStatus === 'full' || adblockStatus === 'dns',
+          adblockPartial: adblockStatus === 'partial',
+          adblockStatus,
+          adblockLabel,
           pluginsCount: navigator.plugins ? navigator.plugins.length : 0,
           localStorageOk,
           indexedDbOk,
@@ -2329,150 +1703,222 @@
       }
 
       // ============================================================
-      // SCORING MODEL (STRICT 0% LOCK FOR YANDEX BROWSER)
+      // VPN CROSS-CHECK & SCORING ENGINE
       // ============================================================
+      function analyzeVpn(d) {
+        const ip = d.network.ipData;
+        const geo = d.geo;
+        const rtc = d.webrtc;
+
+        let webrtcMismatch = false;
+        if (!ip.ipBlocked && rtc.srflxIps && rtc.srflxIps.length > 0) {
+          webrtcMismatch = !rtc.srflxIps.includes(ip.ip);
+        }
+
+        let distKm = null;
+        if (geo && geo.state === 'granted' && geo.lat !== null && ip.lat !== null) {
+          distKm = Math.round(haversineKm(geo.lat, geo.lon, ip.lat, ip.lon));
+        }
+
+        let vpnState = 'unknown'; // 'confirmed' | 'probable' | 'leak' | 'none'
+        let vpnTitle = 'Ожидание сверки Geo ↔ IP';
+        let vpnDetail = 'Разрешите геолокацию для точной проверки';
+
+        if (distKm !== null) {
+          if (distKm > 150) {
+            if (webrtcMismatch) {
+              vpnState = 'leak';
+              vpnTitle = 'ВКЛЮЧЁН VPN (Утечка WebRTC!)';
+              vpnDetail = `Geo ≠ IP на ${distKm} км, но WebRTC выдаёт другой IP`;
+            } else {
+              vpnState = 'confirmed';
+              vpnTitle = 'ВКЛЮЧЁН VPN / ПРОКСИ';
+              vpnDetail = `Расхождение Geo и IP: ${distKm} км`;
+            }
+          } else {
+            if (d.network.datacenterIsp) {
+              vpnState = 'confirmed';
+              vpnTitle = 'ЛОКАЛЬНЫЙ VPN (в вашем регионе)';
+              vpnDetail = `Провайдер — дата-центр, расхождение ${distKm} км`;
+            } else {
+              vpnState = 'none';
+              vpnTitle = 'VPN НЕ ОБНАРУЖЕН';
+              vpnDetail = `IP совпадает с реальной локацией (~${distKm} км)`;
+            }
+          }
+        } else {
+          // Passive fallback when Geolocation hasn't been granted yet
+          if (webrtcMismatch) {
+            vpnState = 'leak';
+            vpnTitle = 'VPN + Утечка WebRTC IP';
+            vpnDetail = `WebRTC (${rtc.srflxIps[0]}) ≠ HTTP IP (${ip.ip})`;
+          } else if (d.network.datacenterIsp && (d.network.tzMismatch || d.network.langMismatch)) {
+            vpnState = 'probable';
+            vpnTitle = 'ВЕРОЯТЕН VPN (Косвенные признаки)';
+            vpnDetail = 'IP дата-центра + несовпадение региона/пояса';
+          } else if (d.network.datacenterIsp || d.network.tzMismatch) {
+            vpnState = 'probable';
+            vpnTitle = 'ВОЗМОЖЕН VPN / ПРОКСИ';
+            vpnDetail = d.network.datacenterIsp ? 'ASN дата-центра / хостинга' : 'Несовпадение часового пояса';
+          } else {
+            vpnState = 'unknown';
+            vpnTitle = geo.state === 'denied' ? 'Geo отклонён (признаков VPN нет)' : 'Нужна сверка Геолокации';
+            vpnDetail = geo.state === 'denied' ? 'Вы запретили доступ к координатам' : 'Нажмите «Запросить Geo» для 100% проверки';
+          }
+        }
+
+        return { vpnState, vpnTitle, vpnDetail, distKm, webrtcMismatch };
+      }
+
       function evaluateAudit(raw, mode = 'real') {
         const d = JSON.parse(JSON.stringify(raw));
 
         if (mode === 'yandex') {
-          d.browser.id = 'yandex';
-          d.browser.name = 'Яндекс.Браузер';
-          d.browser.engine = 'Blink (Yandex Telemetry)';
-          d.browser.version = '25.x';
-          d.shields.adblockDetected = false;
-          d.shields.adblockMethod = 'Отключён / Пропуск трекеров';
+          d.browser.id = 'yandex'; d.browser.name = 'Яндекс.Браузер'; d.browser.engine = 'Blink (Yandex Telemetry)'; d.browser.version = '25.x';
+          d.shields.adblockDetected = false; d.shields.adblockPartial = false; d.shields.adblockStatus = 'none';
+          d.shields.adblockLabel = 'Отключён / Пропуск партнёрских трекеров';
+        } else if (mode === 'vpn') {
+          d.network.ipData = {
+            ip: '185.156.46.12', ipBlocked: false, country: 'Netherlands', countryCode: 'NL',
+            city: 'Amsterdam, North Holland', isp: 'Mullvad VPN / M247 Europe', asn: 'AS9009',
+            timezone: 'Europe/Amsterdam', lat: 52.374, lon: 4.8897, coords: '52.3740, 4.8897', source: 'Симуляция'
+          };
+          d.network.tzMismatch = true;
+          d.network.datacenterIsp = true;
+          d.network.langMismatch = true;
+          d.geo = { state: 'granted', permState: 'granted', lat: 60.1699, lon: 24.9384, accuracy: 35, error: null };
+          d.webrtc.leaked = false; d.webrtc.blocked = true; d.webrtc.srflxIps = []; d.webrtc.status = 'Защищён VPN-туннелем';
         } else if (mode === 'chrome') {
-          d.browser.id = 'chrome';
-          d.browser.name = 'Google Chrome';
-          d.browser.engine = 'Blink (V8)';
-          d.shields.adblockDetected = false;
-          d.shields.adblockMethod = 'Не обнаружен';
-          d.fp.canvasSpoofed = false;
-          d.gpu.masked = false;
+          d.browser.id = 'chrome'; d.browser.name = 'Google Chrome'; d.browser.engine = 'Blink (V8)';
+          d.shields.adblockDetected = false; d.shields.adblockPartial = false; d.shields.adblockStatus = 'none';
+          d.shields.adblockLabel = 'Не обнаружен (0/5 векторов)';
+          d.fp.canvasSpoofed = false; d.gpu.masked = false;
         } else if (mode === 'hardened') {
-          d.browser.id = 'tor';
-          d.browser.name = 'Tor / Hardened Brave';
-          d.browser.engine = 'Hardened Gecko / Shielded Blink';
-          d.shields.adblockDetected = true;
-          d.shields.adblockMethod = 'Строгая блокировка трекеров';
-          d.fp.canvasSpoofed = true;
-          d.fp.canvasHash = 'Рандомизирован (Защита)';
-          d.gpu.masked = true;
-          d.gpu.renderer = 'SwiftShader / Masked GPU';
-          d.webrtc.leaked = false;
-          d.webrtc.blocked = true;
-          d.webrtc.status = 'Заблокировано политикой';
-          d.network.ipData.ip = '185.220.101.xx (Exit Node)';
-          d.network.ipData.ipBlocked = false;
-          d.network.tzMismatch = false;
+          d.browser.id = 'tor'; d.browser.name = 'Tor / Hardened Brave'; d.browser.engine = 'Hardened Gecko / Shielded Blink';
+          d.shields.adblockDetected = true; d.shields.adblockStatus = 'full'; d.shields.adblockLabel = 'Активен (4/4 DOM + 4/4 Сеть)';
+          d.fp.canvasSpoofed = true; d.fp.canvasHash = 'Рандомизирован (Защита)';
+          d.fp.timer.clamped = true; d.fp.timer.stepStr = '1.000 мс (Защита от Spectre активна)';
+          d.gpu.masked = true; d.gpu.renderer = 'SwiftShader / Masked GPU';
+          d.webrtc.leaked = false; d.webrtc.blocked = true; d.webrtc.srflxIps = []; d.webrtc.status = 'Заблокировано политикой';
+          d.network.ipData.ip = '185.220.101.42'; d.network.ipData.country = 'Germany (Tor Exit)'; d.network.ipData.ipBlocked = false;
+          d.network.ipData.lat = 50.1109; d.network.ipData.lon = 8.6821;
+          d.network.datacenterIsp = true;
+          d.geo = { state: 'denied', permState: 'denied', lat: null, lon: null, accuracy: null, error: 'Заблокировано' };
           d.browser.gpc = true;
         }
 
+        const vpn = analyzeVpn(d);
         const factors = [];
 
+        // RULE 1: YANDEX BROWSER = HARD 0%
         if (d.browser.id === 'yandex') {
           factors.push({ cls: 'f-minus', text: 'Политика конфиденциальности Яндекс.Браузера', val: '0% LOCK' });
           factors.push({ cls: 'f-minus', text: 'Встроенная телеметрия и сбор идентификаторов', val: 'CRIT' });
           factors.push({ cls: 'f-minus', text: 'Отсутствие изоляции Canvas / WebGL', val: 'LEAK' });
-          if (d.webrtc.leaked) factors.push({ cls: 'f-minus', text: 'Прямая утечка WebRTC IP', val: 'LEAK' });
+          if (vpn.vpnState === 'confirmed') factors.push({ cls: 'f-warn', text: `VPN активен (${vpn.distKm} км), но браузер всё равно 0%`, val: 'INFO' });
 
           return {
-            data: d,
-            score: 0,
-            level: 'critical',
+            data: d, vpn, score: 0, level: 'critical',
             verdict: 'КРИТИЧЕСКИЙ РИСК',
             verdictText: 'Яндекс.Браузер после обновления политики обеспечивает 0% анонимности. Требуется смена браузера.',
-            showModal: true,
-            factors,
-            entropy: '21.4 бит (99.98% уникальности)'
+            showModal: true, factors, entropy: '21.4 бит (99.98%)'
           };
         }
 
         const baseScores = {
-          tor: 84, brave: 72, ddg: 60, firefox: 54, safari: 50,
-          vivaldi: 44, chrome: 36, samsung: 32, edge: 26, opera: 24, unknown: 42
+          tor: 76, brave: 66, ddg: 56, firefox: 50, safari: 48,
+          vivaldi: 42, chrome: 35, samsung: 31, edge: 25, opera: 23, unknown: 40
         };
+        let score = baseScores[d.browser.id] ?? 40;
+        factors.push({ cls: score >= 50 ? 'f-plus' : 'f-warn', text: `База браузера (${d.browser.name})`, val: `${score}%` });
 
-        let score = baseScores[d.browser.id] ?? 42;
-        factors.push({ cls: score >= 50 ? 'f-plus' : 'f-warn', text: `Архитектура: ${d.browser.name}`, val: `${score}%` });
-
-        if (d.shields.adblockDetected) {
-          score += 12;
-          factors.push({ cls: 'f-plus', text: 'Фильтрация трекеров и рекламы', val: '+12%' });
-        } else {
-          score -= 8;
-          factors.push({ cls: 'f-minus', text: 'Отсутствует блокировщик рекламы', val: '-8%' });
+        // VPN & Geo Cross-Check Scoring
+        if (vpn.vpnState === 'confirmed') {
+          score += 15;
+          factors.push({ cls: 'f-plus', text: `VPN подтверждён (Geo ↔ IP: ${vpn.distKm ?? 'ASN'} км)`, val: '+15%' });
+        } else if (vpn.vpnState === 'probable') {
+          score += 8;
+          factors.push({ cls: 'f-plus', text: 'Признаки VPN (дата-центр / смена пояса)', val: '+8%' });
+        } else if (vpn.vpnState === 'leak') {
+          score -= 10;
+          factors.push({ cls: 'f-minus', text: 'VPN включён, но реальный IP утекает через WebRTC', val: '-10%' });
+        } else if (vpn.vpnState === 'none') {
+          score -= 6;
+          factors.push({ cls: 'f-minus', text: `IP совпадает с физической локацией (~${vpn.distKm} км)`, val: '-6%' });
         }
 
-        if (d.fp.canvasSpoofed) {
-          score += 10;
-          factors.push({ cls: 'f-plus', text: 'Canvas 2D рандомизирован / скрыт', val: '+10%' });
+        // Geolocation permission privacy factor
+        if (d.geo.state === 'denied') {
+          score += 4;
+          factors.push({ cls: 'f-plus', text: 'Доступ к Geolocation API заблокирован', val: '+4%' });
+        }
+
+        // Multi-vector AdBlock scoring
+        if (d.shields.adblockDetected) {
+          score += 12;
+          factors.push({ cls: 'f-plus', text: `Блокировщик рекламы и трекеров (${d.shields.adblockStatus.toUpperCase()})`, val: '+12%' });
+        } else if (d.shields.adblockPartial) {
+          score += 5;
+          factors.push({ cls: 'f-warn', text: 'Частичная блокировка трекеров', val: '+5%' });
+        } else if (d.shields.adblockStatus === 'none') {
+          score -= 8;
+          factors.push({ cls: 'f-minus', text: 'Блокировщик рекламы не обнаружен (0/5)', val: '-8%' });
+        }
+
+        if (d.fp.canvasSpoofed || d.fp.apiTampered) {
+          score += 9;
+          factors.push({ cls: 'f-plus', text: 'Защита / подмена Canvas отпечатка', val: '+9%' });
         } else {
-          score -= 6;
-          factors.push({ cls: 'f-minus', text: 'Стабильный отпечаток Canvas 2D', val: '-6%' });
+          score -= 5;
+          factors.push({ cls: 'f-minus', text: 'Canvas 2D отпечаток открыт', val: '-5%' });
         }
 
         if (d.gpu.masked) {
-          score += 8;
-          factors.push({ cls: 'f-plus', text: 'Модель GPU замаскирована', val: '+8%' });
+          score += 7;
+          factors.push({ cls: 'f-plus', text: 'Модель GPU замаскирована', val: '+7%' });
         } else {
-          score -= 6;
-          factors.push({ cls: 'f-minus', text: 'Раскрыт точный GPU рендерер', val: '-6%' });
+          score -= 5;
+          factors.push({ cls: 'f-minus', text: 'Раскрыта точная модель GPU', val: '-5%' });
         }
 
-        if (d.webrtc.leaked) {
-          score -= 14;
-          factors.push({ cls: 'f-minus', text: 'Утечка реального IP через WebRTC', val: '-14%' });
-        } else {
-          score += 6;
-          factors.push({ cls: 'f-plus', text: 'WebRTC защищён от утечки IP', val: '+6%' });
+        if (d.webrtc.leaked && vpn.vpnState !== 'leak') {
+          score -= 12;
+          factors.push({ cls: 'f-minus', text: 'Утечка IP через WebRTC ICE', val: '-12%' });
+        } else if (!d.webrtc.leaked) {
+          score += 5;
+          factors.push({ cls: 'f-plus', text: 'WebRTC защищён от утечек', val: '+5%' });
         }
 
-        if (d.network.ipData.ipBlocked) {
-          score += 6;
-          factors.push({ cls: 'f-plus', text: 'Внешний IP-запрос заблокирован', val: '+6%' });
-        } else if (d.network.tzMismatch) {
-          score -= 3;
-          factors.push({ cls: 'f-warn', text: 'Рассинхрон часового пояса IP/ОС', val: '-3%' });
+        if (d.fp.timer.clamped) {
+          score += 3;
+          factors.push({ cls: 'f-plus', text: 'Таймер округлён (защита от Spectre)', val: '+3%' });
         }
 
         if (d.browser.gpc || d.browser.dnt) {
-          score += 4;
-          factors.push({ cls: 'f-plus', text: `Сигнал приватности (${d.browser.gpc ? 'GPC' : 'DNT'})`, val: '+4%' });
+          score += 3;
+          factors.push({ cls: 'f-plus', text: `Заголовок ${d.browser.gpc ? 'GPC' : 'DNT'}`, val: '+3%' });
         }
 
-        if (!d.hw.ram && !d.hw.cores) {
-          score += 4;
-          factors.push({ cls: 'f-plus', text: 'CPU и RAM скрыты от скриптов', val: '+4%' });
+        if (d.hw.hwApis.length === 0) {
+          score += 3;
+          factors.push({ cls: 'f-plus', text: 'Bluetooth/USB/Serial API скрыты', val: '+3%' });
         } else {
           score -= 2;
-          factors.push({ cls: 'f-minus', text: 'Доступна конфигурация CPU/RAM', val: '-2%' });
-        }
-
-        if (d.fp.audioBlocked) {
-          score += 4;
-          factors.push({ cls: 'f-plus', text: 'AudioContext защищён', val: '+4%' });
-        }
-
-        if (d.locale.fontsCount > 15) {
-          score -= 3;
-          factors.push({ cls: 'f-minus', text: `Большая поверхность шрифтов (${d.locale.fontsCount})`, val: '-3%' });
+          factors.push({ cls: 'f-minus', text: `Доступны API железа (${d.hw.hwApis.join(', ')})`, val: '-2%' });
         }
 
         score = Math.max(5, Math.min(99, score));
 
-        let level = 'warn', verdict = 'СРЕДНИЙ УРОВЕНЬ', verdictText = 'Базовая защита присутствует, но устройство остаётся отслеживаемым по отпечатку.';
+        let level = 'warn', verdict = 'СРЕДНЯЯ ЗАЩИТА', verdictText = 'Базовая приватность. Разрешите сверку Geo и используйте блокировщик для повышения индекса.';
         let showModal = false;
 
         if (score < 38) {
-          level = 'bad';
-          verdict = 'НИЗКАЯ ЗАЩИТА';
-          verdictText = 'Высокая поверхность утечек. Браузер передаёт слишком много уникальных идентификаторов.';
+          level = 'bad'; verdict = 'НИЗКАЯ ЗАЩИТА';
+          verdictText = 'Высокая поверхность утечек: устройство легко идентифицировать без Cookies.';
           showModal = true;
         } else if (score >= 74) {
-          level = 'good';
-          verdict = 'ВЫСОКАЯ ЗАЩИТА';
-          verdictText = 'Надёжная конфигурация: ключевые векторы фингерпринтинга и сетевых утечек ограничены.';
+          level = 'good'; verdict = 'ВЫСОКАЯ ЗАЩИТА';
+          verdictText = 'Сильная изоляция отпечатков и сетевого маршрута.';
         }
 
         let bits = 19.2;
@@ -2480,201 +1926,130 @@
         if (d.gpu.masked) bits -= 3.2;
         if (d.locale.fontsCount < 8) bits -= 2.0;
         if (d.browser.id === 'tor') bits = 7.2;
-        const pct = bits > 16 ? '99.9%' : (bits > 12 ? '94.2%' : 'Унифицирован');
 
         return {
-          data: d,
-          score,
-          level,
-          verdict,
-          verdictText,
-          showModal,
-          factors,
-          entropy: `${bits.toFixed(1)} бит (${pct})`
+          data: d, vpn, score, level, verdict, verdictText, showModal, factors,
+          entropy: `${bits.toFixed(1)} бит (${bits > 16 ? '99.9%' : bits > 12 ? '94.2%' : 'Унифицирован'})`
         };
       }
 
       // ============================================================
-      // POWER-EFFICIENT 3D WEBGL WIREFRAME OCTAHEDRON PREVIEW
+      // WEBGL VIEWPORT
       // ============================================================
       function initWebGLViewport() {
         if (webglState.raf) cancelAnimationFrame(webglState.raf);
         const canvas = document.getElementById('webglCanvas');
         const gl = canvas.getContext('webgl', { antialias: true, powerPreference: 'low-power' });
-
         if (!gl) {
           const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.fillStyle = '#050608';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#2DD486';
-            ctx.font = '600 10px monospace';
-            ctx.fillText('WEBGL BLOCKED', 22, 40);
-          }
+          if (ctx) { ctx.fillStyle = '#050608'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#2DD486'; ctx.font = '600 10px monospace'; ctx.fillText('WEBGL BLOCKED', 22, 40); }
           return;
         }
-
-        const vs = `
-          attribute vec3 p;
-          uniform float a;
-          void main() {
-            float c = cos(a), s = sin(a);
-            float c2 = cos(a * 0.6), s2 = sin(a * 0.6);
-            vec3 q = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);
-            vec3 r = vec3(q.x, q.y * c2 - q.z * s2, q.y * s2 + q.z * c2);
-            r.x *= 0.5625;
-            gl_Position = vec4(r.xy * 0.72, r.z * 0.2, 1.0);
-          }
-        `;
+        const vs = `attribute vec3 p; uniform float a; void main() { float c=cos(a), s=sin(a), c2=cos(a*.6), s2=sin(a*.6); vec3 q=vec3(p.x*c-p.z*s, p.y, p.x*s+p.z*c); vec3 r=vec3(q.x, q.y*c2-q.z*s2, q.y*s2+q.z*c2); r.x*=.5625; gl_Position=vec4(r.xy*.72, r.z*.2, 1.); }`;
         const fs = `precision mediump float; void main() { gl_FragColor = vec4(0.82, 0.85, 0.90, 0.92); }`;
-
-        const comp = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+        const comp = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
         const prog = gl.createProgram();
-        gl.attachShader(prog, comp(gl.VERTEX_SHADER, vs));
-        gl.attachShader(prog, comp(gl.FRAGMENT_SHADER, fs));
-        gl.linkProgram(prog);
-        gl.useProgram(prog);
+        gl.attachShader(prog, comp(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, comp(gl.FRAGMENT_SHADER, fs));
+        gl.linkProgram(prog); gl.useProgram(prog);
 
-        // Octahedron edges (12 lines)
-        const lines = new Float32Array([
-           0, 1, 0,  1, 0, 0,   0, 1, 0, -1, 0, 0,   0, 1, 0,  0, 0, 1,   0, 1, 0,  0, 0,-1,
-           0,-1, 0,  1, 0, 0,   0,-1, 0, -1, 0, 0,   0,-1, 0,  0, 0, 1,   0,-1, 0,  0, 0,-1,
-           1, 0, 0,  0, 0, 1,   0, 0, 1, -1, 0, 0,  -1, 0, 0,  0, 0,-1,   0, 0,-1,  1, 0, 0
-        ]);
-
-        const buf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, lines, gl.STATIC_DRAW);
-
-        const pLoc = gl.getAttribLocation(prog, 'p');
-        const aLoc = gl.getUniformLocation(prog, 'a');
-        gl.enableVertexAttribArray(pLoc);
-        gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
+        const lines = new Float32Array([0,1,0,1,0,0, 0,1,0,-1,0,0, 0,1,0,0,0,1, 0,1,0,0,0,-1, 0,-1,0,1,0,0, 0,-1,0,-1,0,0, 0,-1,0,0,0,1, 0,-1,0,0,0,-1, 1,0,0,0,0,1, 0,0,1,-1,0,0, -1,0,0,0,0,-1, 0,0,-1,1,0,0]);
+        const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, lines, gl.STATIC_DRAW);
+        const pLoc = gl.getAttribLocation(prog, 'p'), aLoc = gl.getUniformLocation(prog, 'a');
+        gl.enableVertexAttribArray(pLoc); gl.vertexAttribPointer(pLoc, 3, gl.FLOAT, false, 0, 0);
 
         let ang = 0;
         const tick = () => {
-          if (!webglState.visible || !webglState.inView) {
-            webglState.raf = null;
-            return;
-          }
+          if (!webglState.visible || !webglState.inView) { webglState.raf = null; return; }
           ang += 0.015;
           gl.viewport(0, 0, canvas.width, canvas.height);
-          gl.clearColor(0.02, 0.024, 0.032, 1.0);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.uniform1f(aLoc, ang);
-          gl.drawArrays(gl.LINES, 0, 24);
+          gl.clearColor(0.02, 0.024, 0.032, 1.0); gl.clear(gl.COLOR_BUFFER_BIT);
+          gl.uniform1f(aLoc, ang); gl.drawArrays(gl.LINES, 0, 24);
           webglState.raf = requestAnimationFrame(tick);
         };
-
-        webglState.renderFn = () => {
-          if (!webglState.raf && webglState.visible && webglState.inView) {
-            webglState.raf = requestAnimationFrame(tick);
-          }
-        };
+        webglState.renderFn = () => { if (!webglState.raf && webglState.visible && webglState.inView) webglState.raf = requestAnimationFrame(tick); };
         webglState.renderFn();
 
         if (!initWebGLViewport._obs) {
-          initWebGLViewport._obs = new IntersectionObserver((entries) => {
-            webglState.inView = entries[0].isIntersecting;
-            if (webglState.inView && webglState.renderFn) webglState.renderFn();
-          }, { threshold: 0.05 });
+          initWebGLViewport._obs = new IntersectionObserver((e) => { webglState.inView = e[0].isIntersecting; if (webglState.inView && webglState.renderFn) webglState.renderFn(); }, { threshold: 0.05 });
           initWebGLViewport._obs.observe(canvas);
-
-          document.addEventListener('visibilitychange', () => {
-            webglState.visible = !document.hidden;
-            if (webglState.visible && webglState.renderFn) webglState.renderFn();
-          });
+          document.addEventListener('visibilitychange', () => { webglState.visible = !document.hidden; if (webglState.visible && webglState.renderFn) webglState.renderFn(); });
         }
       }
 
       // ============================================================
-      // RENDERING
+      // RENDER DASHBOARD
       // ============================================================
-      const copyIconSvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
-
-      function rowHtml(key, val, level = 'info', isRisk = false) {
-        const s = String(val ?? '—');
-        return `
-          <div class="ledger-row" data-risk="${isRisk ? '1' : '0'}" data-q="${esc((key + ' ' + s).toLowerCase())}">
-            <div class="ledger-key">
-              <span class="ind ind-${level}"></span>
-              <span>${esc(key)}</span>
-            </div>
-            <div class="ledger-val-box">
-              <span class="ledger-val">${esc(s)}</span>
-              <button class="copy-btn" data-copy="${esc(s)}" title="Копировать">${copyIconSvg}</button>
-            </div>
+      const copySvg = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+      const rowHtml = (k, v, lvl = 'info', risk = false) => `
+        <div class="ledger-row" data-risk="${risk ? '1' : '0'}" data-q="${esc((k + ' ' + v).toLowerCase())}">
+          <div class="ledger-key"><span class="ind ind-${lvl}"></span><span>${esc(k)}</span></div>
+          <div class="ledger-val-box">
+            <span class="ledger-val">${esc(v)}</span>
+            <button class="copy-btn" data-copy="${esc(v)}" title="Копировать">${copySvg}</button>
           </div>
-        `;
-      }
+        </div>`;
+
+      const fmtProbe = (val) => val === null ? 'Неизвестно (оффлайн)' : (val ? 'Заблокирован' : 'Пропущен (Доступен)');
 
       function renderUI(audit) {
-        const { data: d, score, level, verdict, verdictText, factors, entropy } = audit;
+        const { data: d, vpn, score, level, verdict, verdictText, factors, entropy } = audit;
 
-        document.body.classList.toggle('critical-state', level === 'critical');
+        document.getElementById('topStatusDot').className = 'status-dot ' + (level === 'critical' ? 'critical' : '');
+        document.getElementById('topStatusText').textContent = level === 'critical' ? 'CRITICAL // 0%' : `AUDITED // ${score}%`;
 
-        // Top rail pill
-        const dot = document.getElementById('topStatusDot');
-        const txt = document.getElementById('topStatusText');
-        dot.className = 'status-dot ' + (level === 'critical' ? 'critical' : '');
-        txt.textContent = level === 'critical' ? 'CRITICAL // 0%' : `AUDITED // ${score}%`;
-
-        // Precision Gauge
         const arc = document.getElementById('dialArc');
-        const circ = 2 * Math.PI * 78; // 490.088
-        const colorMap = { critical: 'var(--bad)', bad: 'var(--bad)', warn: 'var(--warn)', good: 'var(--good)' };
-        arc.style.stroke = colorMap[level] || 'var(--text)';
-        requestAnimationFrame(() => {
-          arc.style.strokeDashoffset = circ - (score / 100) * circ;
-        });
+        const circ = 2 * Math.PI * 78;
+        const colors = { critical: 'var(--bad)', bad: 'var(--bad)', warn: 'var(--warn)', good: 'var(--good)' };
+        arc.style.stroke = colors[level] || 'var(--text)';
+        requestAnimationFrame(() => { arc.style.strokeDashoffset = circ - (score / 100) * circ; });
 
         const scoreEl = document.getElementById('scoreVal');
         scoreEl.textContent = `${score}%`;
-        scoreEl.style.color = colorMap[level] || 'var(--text)';
-
+        scoreEl.style.color = colors[level] || 'var(--text)';
         document.getElementById('heroDialPanel').classList.toggle('is-critical', level === 'critical');
 
         const vTag = document.getElementById('verdictTag');
         vTag.textContent = verdict;
         vTag.className = 'tag ' + (level === 'critical' || level === 'bad' ? 'tag-bad' : level === 'warn' ? 'tag-warn' : 'tag-good');
         document.getElementById('verdictText').textContent = verdictText;
+        document.getElementById('btnShowThreat').style.display = (level === 'critical' || level === 'bad') ? 'inline-flex' : 'none';
 
-        const btnThreat = document.getElementById('btnShowThreat');
-        btnThreat.style.display = (level === 'critical' || level === 'bad') ? 'inline-flex' : 'none';
-
-        // Dossier
         document.getElementById('heroBrowserName').textContent = `${d.browser.name}${d.browser.version ? ' ' + d.browser.version : ''}`;
         document.getElementById('heroBrowserMeta').textContent = `${d.browser.engine}  •  ${d.browser.os}  •  ${d.browser.arch}`;
 
-        // KPI Matrix
+        // KPI Cells
         document.getElementById('kpiIp').textContent = d.network.ipData.ip;
         document.getElementById('kpiIpSub').textContent = d.network.ipData.ipBlocked ? d.network.ipData.source : `${d.network.ipData.country}, ${d.network.ipData.city}`;
         document.getElementById('dotIp').className = 'ind ' + (d.network.ipData.ipBlocked ? 'ind-good' : 'ind-bad');
+
+        document.getElementById('kpiVpn').textContent = vpn.vpnTitle;
+        document.getElementById('kpiVpnSub').textContent = vpn.vpnDetail;
+        document.getElementById('dotVpn').className = 'ind ' + (
+          vpn.vpnState === 'confirmed' ? 'ind-good' :
+          vpn.vpnState === 'leak' ? 'ind-bad' :
+          vpn.vpnState === 'probable' ? 'ind-warn' : 'ind-info'
+        );
+        const btnKpiGeo = document.getElementById('btnKpiGeo');
+        btnKpiGeo.style.display = (d.geo.state !== 'granted' && simMode === 'real') ? 'inline-flex' : 'none';
+
+        document.getElementById('kpiAd').textContent = d.shields.adblockDetected ? 'Активен' : (d.shields.adblockPartial ? 'Частичный' : 'Отсутствует');
+        document.getElementById('kpiAdSub').textContent = d.shields.adblockLabel;
+        document.getElementById('dotAd').className = 'ind ' + (d.shields.adblockDetected ? 'ind-good' : (d.shields.adblockPartial ? 'ind-warn' : 'ind-bad'));
 
         document.getElementById('kpiGpu').textContent = d.gpu.renderer;
         document.getElementById('kpiGpuSub').textContent = d.gpu.vendor;
         document.getElementById('dotGpu').className = 'ind ' + (d.gpu.masked ? 'ind-good' : 'ind-warn');
 
-        document.getElementById('kpiFp').textContent = d.deviceId;
-        document.getElementById('kpiFpSub').textContent = entropy;
-
         document.getElementById('kpiRtc').textContent = d.webrtc.leaked ? `Утечка (${d.webrtc.ips[0]})` : 'Изолирован';
         document.getElementById('kpiRtcSub').textContent = d.webrtc.status;
         document.getElementById('dotRtc').className = 'ind ' + (d.webrtc.leaked ? 'ind-bad' : 'ind-good');
 
-        document.getElementById('kpiAd').textContent = d.shields.adblockDetected ? 'Активен' : 'Не обнаружен';
-        document.getElementById('kpiAdSub').textContent = d.shields.adblockMethod;
-        document.getElementById('dotAd').className = 'ind ' + (d.shields.adblockDetected ? 'ind-good' : 'ind-bad');
+        document.getElementById('kpiFp').textContent = d.deviceId;
+        document.getElementById('kpiFpSub').textContent = entropy;
 
-        document.getElementById('kpiHw').textContent = `${d.hw.cores || '?'} потоков / ${d.hw.ram ? d.hw.ram + ' ГБ' : 'RAM скрыта'}`;
-        document.getElementById('kpiHwSub').textContent = `${d.screen.screenRes} @ ${d.screen.dpr}x`;
-        document.getElementById('dotHw').className = 'ind ' + ((!d.hw.cores && !d.hw.ram) ? 'ind-good' : 'ind-info');
-
-        // Factors Bar
+        // Factors
         document.getElementById('entropySummary').textContent = `Энтропия: ${entropy}`;
-        document.getElementById('factorList').innerHTML = factors.map(f =>
-          `<span class="factor ${f.cls}"><span>${esc(f.text)}</span><strong>${esc(f.val)}</strong></span>`
-        ).join('');
+        document.getElementById('factorList').innerHTML = factors.map(f => `<span class="factor ${f.cls}"><span>${esc(f.text)}</span><strong>${esc(f.val)}</strong></span>`).join('');
 
         // 01. Browser
         const tagB = document.getElementById('tagBrowser');
@@ -2689,61 +2064,76 @@
           rowHtml('Строка User-Agent', d.browser.ua, 'warn', true),
           rowHtml('Client Hints (UA-CH)', d.browser.brandStr, 'info', false),
           rowHtml('Приватный режим (эвристика)', d.browser.privateHeuristic, 'info', false),
-          rowHtml('Квота локального хранилища', d.browser.storageQuota, 'info', false),
-          rowHtml('Заголовки DNT / GPC', `DNT: ${d.browser.dnt ? '1' : '0'} | GPC: ${d.browser.gpc ? 'Вкл' : 'Выкл'}`, (d.browser.gpc || d.browser.dnt) ? 'good' : 'warn', !(d.browser.gpc || d.browser.dnt)),
-          rowHtml('Cookies / Referrer', `${d.browser.cookies ? 'Вкл' : 'Блок'} | ${d.browser.referrer}`, 'info', false),
-          rowHtml('Автоматизация (WebDriver)', d.browser.webdriver ? 'Обнаружена' : 'Нет', d.browser.webdriver ? 'warn' : 'good', d.browser.webdriver)
+          rowHtml('Квота хранилища', d.browser.storageQuota, 'info', false),
+          rowHtml('Сигналы DNT / GPC', `DNT: ${d.browser.dnt ? '1' : '0'} | GPC: ${d.browser.gpc ? 'Вкл' : 'Выкл'}`, (d.browser.gpc || d.browser.dnt) ? 'good' : 'warn', !(d.browser.gpc || d.browser.dnt)),
+          rowHtml('Контекст (HTTPS / COOP-COEP)', `Secure: ${d.browser.secureContext ? 'Да' : 'Нет'} | Isolated: ${d.browser.crossOriginIsolated ? 'Да' : 'Нет'}`, 'info', false),
+          rowHtml('Автоматизация / Headless', d.browser.webdriver || d.browser.zeroOuter ? 'Обнаружены артефакты!' : 'Нет (человек)', d.browser.webdriver ? 'warn' : 'good', d.browser.webdriver)
         ].join('');
 
-        // 02. Network
+        // 02. Network, VPN & Geolocation
         const tagN = document.getElementById('tagNetwork');
-        tagN.textContent = d.network.ipData.ipBlocked ? 'IP СКРЫТ' : 'IP РАСКРЫТ';
-        tagN.className = 'tag ' + (d.network.ipData.ipBlocked && !d.webrtc.leaked ? 'tag-good' : 'tag-bad');
+        tagN.textContent = vpn.vpnState === 'confirmed' ? 'VPN ACTIVE' : (vpn.vpnState === 'leak' ? 'VPN LEAK' : (d.network.ipData.ipBlocked ? 'IP СКРЫТ' : 'ПРЯМОЕ СОЕД.'));
+        tagN.className = 'tag ' + (vpn.vpnState === 'confirmed' ? 'tag-good' : (vpn.vpnState === 'leak' ? 'tag-bad' : (d.network.ipData.ipBlocked ? 'tag-good' : 'tag-warn')));
+
+        const geoBar = document.getElementById('geoBarStatus');
+        const geoCoordStr = (d.geo.state === 'granted' && d.geo.lat !== null)
+          ? `${d.geo.lat.toFixed(4)}, ${d.geo.lon.toFixed(4)} (±${d.geo.accuracy} м)`
+          : (d.geo.error || 'Не запрошено');
+        if (vpn.distKm !== null) {
+          geoBar.textContent = `Сверка выполнена: расстояние между реальной Geo и IP составляет ${vpn.distKm} км.`;
+        } else {
+          geoBar.textContent = `Статус Geolocation API: ${d.geo.error || d.geo.state}. Нажмите кнопку для точной проверки VPN.`;
+        }
+
         document.getElementById('ledgerNetwork').innerHTML = [
+          rowHtml('Вердикт VPN-анализатора', `${vpn.vpnTitle} — ${vpn.vpnDetail}`, vpn.vpnState === 'confirmed' ? 'good' : (vpn.vpnState === 'leak' || vpn.vpnState === 'none' ? 'bad' : 'warn'), vpn.vpnState === 'leak' || vpn.vpnState === 'none'),
+          rowHtml('Физическая геолокация (Geo API)', geoCoordStr, d.geo.state === 'denied' ? 'good' : (vpn.distKm > 150 ? 'good' : 'warn'), d.geo.state === 'granted' && vpn.distKm <= 150),
+          rowHtml('Координаты по IP', d.network.ipData.coords, 'info', false),
+          rowHtml('Расхождение Geo ↔ IP', vpn.distKm !== null ? `${vpn.distKm} км (${vpn.distKm > 150 ? 'IP из другого региона -> VPN' : 'Совпадает с реальной локацией'})` : 'Ожидает разрешения Geo API', vpn.distKm !== null ? (vpn.distKm > 150 ? 'good' : 'bad') : 'info', vpn.distKm !== null && vpn.distKm <= 150),
           rowHtml('Внешний IP-адрес', d.network.ipData.ip, d.network.ipData.ipBlocked ? 'good' : 'bad', !d.network.ipData.ipBlocked),
-          rowHtml('Геолокация по IP', `${d.network.ipData.country} / ${d.network.ipData.city}`, d.network.ipData.ipBlocked ? 'good' : 'bad', !d.network.ipData.ipBlocked),
-          rowHtml('Провайдер (ISP / ASN)', `${d.network.ipData.isp} (${d.network.ipData.asn})`, d.network.ipData.ipBlocked ? 'good' : 'warn', !d.network.ipData.ipBlocked),
-          rowHtml('Координаты (прибл.)', d.network.ipData.coords, 'info', false),
-          rowHtml('WebRTC ICE-проверка', d.webrtc.status, d.webrtc.leaked ? 'bad' : 'good', d.webrtc.leaked),
-          rowHtml('Часовой пояс IP ↔ Система', `${d.network.ipData.timezone} ↔ ${d.network.sysTz}`, d.network.tzMismatch ? 'warn' : 'info', d.network.tzMismatch),
-          rowHtml('Несовпадение поясов (VPN-маркер)', d.network.tzMismatch ? 'Выявлено расхождение' : 'Совпадает / Нет данных', d.network.tzMismatch ? 'warn' : 'good', d.network.tzMismatch),
-          rowHtml('Параметры канала (NetInfo)', d.network.connInfo ? `${d.network.connInfo.type} • ${d.network.connInfo.downlink} • RTT ${d.network.connInfo.rtt}` : 'Скрыто (Firefox / Safari)', d.network.connInfo ? 'info' : 'good', false)
+          rowHtml('Страна и Город (IP)', `${d.network.ipData.country} / ${d.network.ipData.city}`, 'info', false),
+          rowHtml('Провайдер / ASN (Дата-центр)', `${d.network.ipData.isp} (${d.network.ipData.asn}) ${d.network.datacenterIsp ? '[Hosting/VPN ASN]' : ''}`, d.network.datacenterIsp ? 'good' : 'info', false),
+          rowHtml('WebRTC ICE-утечка', d.webrtc.status, d.webrtc.leaked ? 'bad' : 'good', d.webrtc.leaked),
+          rowHtml('Часовой пояс IP ↔ ОС', `${d.network.ipData.timezone} ↔ ${d.network.sysTz}${d.network.tzMismatch ? ' [Не совпадает]' : ''}`, d.network.tzMismatch ? 'warn' : 'info', d.network.tzMismatch),
+          rowHtml('Язык браузера ↔ Страна IP', `${d.network.primaryLang} ↔ ${d.network.ipData.countryCode || '—'}${d.network.langMismatch ? ' [Несовпадение]' : ''}`, d.network.langMismatch ? 'warn' : 'info', false),
+          rowHtml('Канал связи (NetInfo)', d.network.connInfo ? `${d.network.connInfo.type} • ${d.network.connInfo.downlink} • RTT ${d.network.connInfo.rtt}` : 'Скрыто', 'info', false)
         ].join('');
 
         // 03. GPU
         const tagG = document.getElementById('tagGpu');
         tagG.textContent = d.gpu.masked ? 'МАСКИРОВАН' : 'РАСКРЫТ';
         tagG.className = 'tag ' + (d.gpu.masked ? 'tag-good' : 'tag-warn');
-        document.getElementById('webglTitle').textContent = d.gpu.supported ? 'Активный WebGL 3D-контекст' : 'WebGL заблокирован';
         initWebGLViewport();
         document.getElementById('ledgerGpu').innerHTML = [
           rowHtml('GPU Рендерер (Модель)', d.gpu.renderer, d.gpu.masked ? 'good' : 'bad', !d.gpu.masked),
           rowHtml('GPU Вендор', d.gpu.vendor, d.gpu.masked ? 'good' : 'warn', !d.gpu.masked),
           rowHtml('WebGPU Адаптер', d.gpu.webgpu, 'info', false),
-          rowHtml('WebGL2 / GLSL', `${d.gpu.webgl2 ? 'Поддерживается' : 'Нет'} (${d.gpu.shadingLang})`, 'info', false),
+          rowHtml('WebGL2 / GLSL', `${d.gpu.webgl2 ? 'Да' : 'Нет'} (${d.gpu.shadingLang})`, 'info', false),
           rowHtml('Лимиты текстур / Viewport', `${d.gpu.maxTexture} | ${d.gpu.maxViewport}`, 'info', false),
-          rowHtml('Расширения WebGL / Хэш', `${d.gpu.extensionsCount} шт. | ${d.gpu.webglHash}`, 'warn', true)
+          rowHtml('Расширения / Хэш WebGL', `${d.gpu.extensionsCount} шт. | ${d.gpu.webglHash}`, 'warn', true)
         ].join('');
 
-        // 04. Hardware
+        // 04. Hardware & APIs
         document.getElementById('ledgerHardware').innerHTML = [
           rowHtml('Логические ядра CPU', d.hw.cores ? `${d.hw.cores} потоков` : 'Скрыто', d.hw.cores ? 'warn' : 'good', Boolean(d.hw.cores)),
           rowHtml('Оперативная память (RAM)', d.hw.ram ? `~${d.hw.ram} ГБ` : 'Скрыто', d.hw.ram ? 'warn' : 'good', Boolean(d.hw.ram)),
+          rowHtml('JS Heap Limit (performance.memory)', d.hw.jsHeap, 'info', false),
           rowHtml('Питание / Батарея', d.hw.battery, d.hw.battery.includes('Скрыто') ? 'good' : 'warn', !d.hw.battery.includes('Скрыто')),
           rowHtml('Периферия (MediaDevices)', d.hw.mediaSummary, d.hw.mediaExposed ? 'warn' : 'good', d.hw.mediaExposed),
-          rowHtml('Сенсорные точки / Геймпады', `Touch: ${d.hw.touchPoints} | Геймпады: ${d.hw.gamepads}`, 'info', false)
+          rowHtml('Аппаратные API (BT/USB/Serial/HID)', d.hw.hwApis.length ? d.hw.hwApis.join(', ') : 'Заблокированы (Firefox/Safari)', d.hw.hwApis.length ? 'warn' : 'good', d.hw.hwApis.length > 0),
+          rowHtml('Раскладка клавиатуры (Keyboard API)', d.hw.keyboardLayout, d.hw.keyboardLayout.includes('Доступна') ? 'warn' : 'good', d.hw.keyboardLayout.includes('Доступна')),
+          rowHtml('Touch / Геймпады', `Touch: ${d.hw.touchPoints} | Геймпады: ${d.hw.gamepads}`, 'info', false)
         ].join('');
 
-        // 05. Deep Fingerprints
-        document.getElementById('canvasTitle').textContent = d.fp.canvasSpoofed
-          ? 'Защита Canvas активна (рендер рандомизирован)'
-          : 'Canvas 2D детерминирован (отслеживается)';
+        // 05. Fingerprints, Spectre & Hooks
+        document.getElementById('canvasTitle').textContent = d.fp.canvasSpoofed ? 'Защита Canvas активна (рендер рандомизирован)' : 'Canvas 2D стабилен (отслеживается)';
         document.getElementById('ledgerFp').innerHTML = [
           rowHtml('Итоговый Device ID (SHA-256)', d.deviceId, 'bad', true),
           rowHtml('Отпечаток Canvas 2D', d.fp.canvasHash, d.fp.canvasSpoofed ? 'good' : 'bad', !d.fp.canvasSpoofed),
           rowHtml('Отпечаток AudioContext', d.fp.audioHash, d.fp.audioBlocked ? 'good' : 'warn', !d.fp.audioBlocked),
-          rowHtml('ClientRects (Субпиксели)', d.fp.rectsHash, 'warn', true),
-          rowHtml('Math Engine (Точность JS)', d.fp.mathHash, 'info', false)
+          rowHtml('Точность таймера (Spectre check)', d.fp.timer.stepStr, d.fp.timer.clamped ? 'good' : 'warn', !d.fp.timer.clamped),
+          rowHtml('Целостность нативных API (Anti-Detect)', d.fp.apiTampered ? 'Обнаружен перехват/хук (Canvas/WebGL)' : 'Нативные функции не изменены', d.fp.apiTampered ? 'good' : 'info', false),
+          rowHtml('ClientRects / Math Engine', `${d.fp.rectsHash} | ${d.fp.mathHash}`, 'warn', true)
         ].join('');
 
         // 06. Screen
@@ -2751,34 +2141,37 @@
           rowHtml('Физическое разрешение', d.screen.screenRes, 'warn', true),
           rowHtml('Рабочая область / Viewport', `${d.screen.availRes} / ${d.screen.viewport}`, 'info', false),
           rowHtml('Рамки интерфейса браузера', d.screen.chromeDelta, 'info', false),
-          rowHtml('Плотность пикселей (DPR)', `${d.screen.dpr}x`, 'info', false),
-          rowHtml('Цвет / Гамма / Диапазон', `${d.screen.colorDepth} | ${d.screen.gamut} | ${d.screen.hdr}`, 'info', false),
-          rowHtml('Системные предпочтения CSS', `${d.screen.theme} | Motion: ${d.screen.reducedMotion}`, 'info', false),
-          rowHtml('Указатель / Ориентация', `${d.screen.pointer} | ${d.screen.orientation}`, 'info', false)
+          rowHtml('DPR / Цвет / Гамма / HDR', `${d.screen.dpr}x | ${d.screen.colorDepth} | ${d.screen.gamut} | ${d.screen.hdr}`, 'info', false),
+          rowHtml('CSS-медиа (Тема / Motion / Pointer)', `${d.screen.theme} | ${d.screen.reducedMotion} | ${d.screen.pointer}`, 'info', false),
+          rowHtml('Ориентация экрана', d.screen.orientation, 'info', false)
         ].join('');
 
         // 07. Locale & Fonts
         document.getElementById('ledgerLocale').innerHTML = [
-          rowHtml('Языки интерфейса', d.locale.languages, 'warn', false),
+          rowHtml('Языки браузера', d.locale.languages, 'warn', false),
           rowHtml('Локаль / Календарь / Система', `${d.locale.locale} | ${d.locale.calendar} | ${d.locale.numberingSystem}`, 'info', false),
           rowHtml('Смещение времени', d.locale.tzOffset, 'info', false),
           rowHtml('Голоса речи (Speech API)', `${d.locale.voicesCount} шт. (${d.locale.voicesSample})`, d.locale.voicesCount > 0 ? 'warn' : 'good', d.locale.voicesCount > 0)
         ].join('');
-
         document.getElementById('fontsLabel').textContent = `ОБНАРУЖЕННЫЕ ШРИФТЫ (${d.locale.fontsCount} ИЗ 34 ПРОВЕРЕННЫХ)`;
         document.getElementById('fontGrid').innerHTML = d.locale.fonts.length
           ? d.locale.fonts.map(f => `<span class="font-chip">${esc(f)}</span>`).join('')
-          : '<span style="font-family:var(--font-mono);font-size:11px;color:var(--good);">Системные шрифты скрыты от перечисления</span>';
+          : '<span style="font-family:var(--font-mono);font-size:11px;color:var(--good);">Системные шрифты скрыты</span>';
 
-        // 08. Shields
+        // 08. Multi-Vector AdBlock & Shields
+        const tagS = document.getElementById('tagShields');
+        tagS.textContent = d.shields.adblockDetected ? 'ADBLOCK ACTIVE' : (d.shields.adblockPartial ? 'PARTIAL' : 'UNPROTECTED');
+        tagS.className = 'tag ' + (d.shields.adblockDetected ? 'tag-good' : (d.shields.adblockPartial ? 'tag-warn' : 'tag-bad'));
+
         const permsText = Object.entries(d.shields.perms).map(([k, v]) => `${k}: ${v}`).join(' | ') || 'Недоступно';
-        document.getElementById('tagShields').textContent = d.shields.adblockDetected ? 'ADBLOCK OK' : 'БЕЗ ФИЛЬТРА';
-        document.getElementById('tagShields').className = 'tag ' + (d.shields.adblockDetected ? 'tag-good' : 'tag-bad');
         document.getElementById('ledgerShields').innerHTML = [
-          rowHtml('Блокировщик рекламы', d.shields.adblockMethod, d.shields.adblockDetected ? 'good' : 'bad', !d.shields.adblockDetected),
-          rowHtml('Плагины / PDF Viewer', `${d.shields.pluginsCount} шт. | PDF: ${d.browser.pdfViewer ? 'Да' : 'Нет'}`, 'info', false),
-          rowHtml('LocalStorage / IndexedDB', `${d.shields.localStorageOk ? 'Да' : 'Нет'} / ${d.shields.indexedDbOk ? 'Да' : 'Нет'}`, 'info', false),
-          rowHtml('ServiceWorker / SharedArrayBuffer', `${d.shields.serviceWorker ? 'Да' : 'Нет'} / ${d.shields.sharedArrayBuffer ? 'Да' : 'Нет'}`, 'info', false),
+          rowHtml('Итог проверки AdBlock', d.shields.adblockLabel, d.shields.adblockDetected ? 'good' : (d.shields.adblockPartial ? 'warn' : 'bad'), !d.shields.adblockDetected),
+          rowHtml('Вектор 1: Косметический DOM-фильтр', `Заблокировано ${d.shields.domBlockedCount} из ${d.shields.domTotal} селекторов`, d.shields.domBlockedCount > 0 ? 'good' : 'warn', d.shields.domBlockedCount === 0),
+          rowHtml('Вектор 2: Google Ads (googlesyndication)', fmtProbe(d.shields.probes.googleAds), d.shields.probes.googleAds ? 'good' : 'bad', d.shields.probes.googleAds === false),
+          rowHtml('Вектор 3: DoubleClick (ad.doubleclick)', fmtProbe(d.shields.probes.doubleClick), d.shields.probes.doubleClick ? 'good' : 'bad', d.shields.probes.doubleClick === false),
+          rowHtml('Вектор 4: Google Tag Manager (gtag)', fmtProbe(d.shields.probes.gtm), d.shields.probes.gtm ? 'good' : 'warn', d.shields.probes.gtm === false),
+          rowHtml('Вектор 5: Яндекс.Метрика (mc.yandex.ru)', fmtProbe(d.shields.probes.metrika), d.shields.probes.metrika ? 'good' : 'warn', d.shields.probes.metrika === false),
+          rowHtml('Плагины / PDF / Storage', `${d.shields.pluginsCount} плаг. | PDF: ${d.browser.pdfViewer ? 'Да' : 'Нет'} | LS: ${d.shields.localStorageOk ? 'Да' : 'Нет'}`, 'info', false),
           rowHtml('Снимок Permissions API', permsText, 'info', false)
         ].join('');
 
@@ -2786,7 +2179,7 @@
       }
 
       // ============================================================
-      // THREAT MODAL CONTROL
+      // MODAL
       // ============================================================
       function openThreatModal(audit) {
         const { data: d, score } = audit;
@@ -2797,29 +2190,17 @@
 
         dialog.classList.toggle('is-warning', !isYandex);
         emblemSvg.setAttribute('stroke', isYandex ? '#F03E3E' : '#F0A830');
-
-        document.getElementById('modalCode').textContent = isYandex
-          ? 'CRITICAL_BREACH // YANDEX_TELEMETRY_0%'
-          : `PRIVACY_WARNING // SCORE_${score}%`;
-
-        document.getElementById('modalBadge').textContent = isYandex
-          ? 'ЯНДЕКС.БРАУЗЕР • АНОНИМНОСТЬ: 0%'
-          : `${d.browser.name.toUpperCase()} • ЗАЩИТА: ${score}%`;
-
-        document.getElementById('modalHeadline').textContent = isYandex
-          ? 'Обнаружен опасный браузер!'
-          : `Критически низкая защита (${d.browser.name})`;
-
+        document.getElementById('modalCode').textContent = isYandex ? 'CRITICAL_BREACH // YANDEX_TELEMETRY_0%' : `PRIVACY_WARNING // SCORE_${score}%`;
+        document.getElementById('modalBadge').textContent = isYandex ? 'ЯНДЕКС.БРАУЗЕР • АНОНИМНОСТЬ: 0%' : `${d.browser.name.toUpperCase()} • ЗАЩИТА: ${score}%`;
+        document.getElementById('modalHeadline').textContent = isYandex ? 'Обнаружен опасный браузер!' : `Критически низкая защита (${d.browser.name})`;
         document.getElementById('modalCopy').textContent = isYandex
-          ? 'Обнаружен Яндекс.Браузер. После обновления политики конфиденциальности уровень его защиты равен 0%: встроенная телеметрия, идентификация устройства и отсутствие защиты от отпечатков полностью раскрывают вас. Рекомендуется сменить браузер — например, на Google Chrome, Firefox или Brave.'
-          : `Текущая конфигурация (${d.browser.name}) оставляет открытыми ключевые векторы отслеживания. Рекомендуется установить uBlock Origin или перейти на браузер с изоляцией отпечатков.`;
+          ? 'Обнаружен Яндекс.Браузер. После обновления политики конфиденциальности уровень его защиты равен 0%: встроенная телеметрия и отсутствие защиты от отпечатков полностью раскрывают устройство. Рекомендуется сменить браузер — например, на Google Chrome, Firefox или Brave.'
+          : `Текущая конфигурация (${d.browser.name}) оставляет открытыми ключевые векторы отслеживания. Рекомендуется включить VPN, установить блокировщик (uBlock Origin) или сменить браузер.`;
 
-        // Adapt Chrome card description if user is already using Chrome
-        const chromeBadge = document.getElementById('chromeRecBadge');
-        const chromeDesc = document.getElementById('chromeRecDesc');
+        const chromeBadge = document.getElementById('chromeRecBadge'), chromeDesc = document.getElementById('chromeRecDesc');
         if (d.browser.id === 'chrome') {
           chromeBadge.textContent = 'Текущий';
-          chromeDesc.textContent = 'Используйте вместе с uBlock Origin или перейдите на Brave / Firefox.';
+          chromeDesc.textContent = 'Установите uBlock Origin или перейдите на Brave / Firefox.';
         } else {
           chromeBadge.textContent = 'Базовая замена';
           chromeDesc.textContent = 'Чистая альтернатива Яндексу без встроенной телеметрии партнёров.';
@@ -2828,66 +2209,70 @@
         document.getElementById('modalLeakIp').textContent = d.network.ipData.ip;
         document.getElementById('modalLeakGpu').textContent = d.gpu.renderer;
         document.getElementById('modalLeakFp').textContent = d.deviceId;
-
         overlay.classList.add('open');
       }
 
-      function closeThreatModal() {
-        document.getElementById('threatModal').classList.remove('open');
-      }
+      const closeThreatModal = () => document.getElementById('threatModal').classList.remove('open');
 
       // ============================================================
-      // FILTERING
+      // FILTERS
       // ============================================================
       function applyFilters() {
         const q = document.getElementById('searchInput').value.trim().toLowerCase();
         document.querySelectorAll('.module-panel').forEach(panel => {
           const cat = panel.dataset.category;
           const rows = panel.querySelectorAll('.ledger-row');
-          let visibleCount = 0;
-
+          let visible = 0;
           rows.forEach(row => {
             const isRisk = row.dataset.risk === '1';
-            const text = row.dataset.q || '';
             const okTab = activeFilter === 'all' || (activeFilter === 'risks' ? isRisk : cat === activeFilter);
-            const okQuery = !q || text.includes(q);
-            if (okTab && okQuery) {
-              row.classList.remove('hidden-row');
-              visibleCount++;
-            } else {
-              row.classList.add('hidden-row');
-            }
+            const okQ = !q || (row.dataset.q || '').includes(q);
+            if (okTab && okQ) { row.classList.remove('hidden-row'); visible++; }
+            else row.classList.add('hidden-row');
           });
-
-          const panelMatch = activeFilter === 'all' || activeFilter === 'risks' || cat === activeFilter;
-          panel.classList.toggle('hidden-panel', !(panelMatch && (visibleCount > 0 || (!q && activeFilter !== 'risks'))));
+          const pMatch = activeFilter === 'all' || activeFilter === 'risks' || cat === activeFilter;
+          panel.classList.toggle('hidden-panel', !(pMatch && (visible > 0 || (!q && activeFilter !== 'risks'))));
         });
       }
 
       // ============================================================
-      // PARALLEL EXECUTION PIPELINE
+      // MAIN PIPELINE
       // ============================================================
+      async function refreshGeolocationLive() {
+        toast('Запрос координат браузера...');
+        const geo = await probeGeolocation(true);
+        if (!realData) return;
+        realData.geo = geo;
+        const audit = evaluateAudit(realData, simMode);
+        renderUI(audit);
+        if (geo.state === 'granted') {
+          toast(audit.vpn.distKm > 150 ? `VPN подтверждён! Расхождение ${audit.vpn.distKm} км (+15%)` : `Geo совпадает с IP (${audit.vpn.distKm ?? '?'} км)`);
+        } else {
+          toast(geo.error || 'Доступ к геолокации отклонён');
+        }
+      }
+
       async function runAudit(autoModal = true) {
         const t0 = performance.now();
         const fill = document.getElementById('scanFill');
         const label = document.getElementById('scanLabel');
         const timeEl = document.getElementById('scanTime');
 
-        fill.style.width = '18%';
-        label.textContent = 'Параллельный опрос модулей браузера, GPU, WebRTC и IP...';
+        fill.style.width = '20%';
+        label.textContent = 'Параллельное сканирование браузера, IP, WebRTC, GPU и отпечатков...';
 
-        // Run independent probes concurrently
-        const [browser, network, webrtc, gpu, hw, fp] = await Promise.all([
+        const [browser, network, webrtc, gpu, hw, fp, initialGeo] = await Promise.all([
           collectBrowser(),
           collectNetwork(),
           collectWebRTC(),
           collectGPU(),
           collectHardware(),
-          collectFingerprints()
+          collectFingerprints(),
+          probeGeolocation(false) // Non-blocking check if already granted
         ]);
 
-        fill.style.width = '78%';
-        label.textContent = 'Анализ геометрии дисплея, шрифтов и блокировщиков...';
+        fill.style.width = '72%';
+        label.textContent = 'Многослойный тест AdBlock (DOM + 4 сетевых вектора) и шрифтов...';
 
         const screen = collectScreen();
         const locale = collectFontsAndLocale();
@@ -2900,22 +2285,32 @@
         ].join('|');
         const deviceId = 'FP-' + (await sha256(sig)).slice(0, 12).toUpperCase();
 
-        realTelemetry = {
+        realData = {
           auditedAt: new Date().toISOString(),
-          deviceId,
-          browser, network, webrtc, gpu, hw, screen, fp, locale, shields
+          deviceId, browser, network, webrtc, geo: initialGeo,
+          gpu, hw, screen, fp, locale, shields
         };
 
-        const elapsed = Math.round(performance.now() - t0);
         fill.style.width = '100%';
-        label.textContent = 'Аудит завершён. Телеметрия синхронизирована.';
-        timeEl.textContent = `${elapsed} ms`;
+        label.textContent = 'Аудит завершён.';
+        timeEl.textContent = `${Math.round(performance.now() - t0)} ms`;
 
-        const audit = evaluateAudit(realTelemetry, simMode);
+        const audit = evaluateAudit(realData, simMode);
         renderUI(audit);
 
         if (autoModal && audit.showModal) {
           setTimeout(() => openThreatModal(audit), 380);
+        }
+
+        // Automatically prompt for geolocation once on initial load if state is 'prompt'
+        if (autoModal && initialGeo.state === 'prompt') {
+          setTimeout(async () => {
+            const g = await probeGeolocation(true);
+            if (realData) {
+              realData.geo = g;
+              renderUI(evaluateAudit(realData, simMode));
+            }
+          }, 800);
         }
       }
 
@@ -2923,19 +2318,16 @@
       // EVENTS
       // ============================================================
       document.addEventListener('click', (e) => {
-        const btn = e.target.closest('.copy-btn');
-        if (btn) {
-          const val = btn.dataset.copy;
-          navigator.clipboard?.writeText(val).then(() => toast(`Скопировано: ${val.slice(0, 28)}`));
-        }
+        const cb = e.target.closest('.copy-btn');
+        if (cb) navigator.clipboard?.writeText(cb.dataset.copy).then(() => toast(`Скопировано: ${cb.dataset.copy.slice(0, 28)}`));
       });
 
       document.getElementById('filterTabs').addEventListener('click', (e) => {
-        const btn = e.target.closest('.tab-btn');
-        if (!btn) return;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        activeFilter = btn.dataset.filter;
+        const b = e.target.closest('.tab-btn');
+        if (!b) return;
+        document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        activeFilter = b.dataset.filter;
         applyFilters();
       });
 
@@ -2946,69 +2338,62 @@
           document.querySelectorAll('[data-sim]').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           simMode = btn.dataset.sim;
-          if (!realTelemetry) return;
-          const audit = evaluateAudit(realTelemetry, simMode);
+          if (!realData) return;
+          const audit = evaluateAudit(realData, simMode);
           renderUI(audit);
           if (audit.showModal) openThreatModal(audit);
           else closeThreatModal();
         });
       });
 
+      document.getElementById('btnGeoPrompt').addEventListener('click', refreshGeolocationLive);
+      document.getElementById('btnKpiGeo').addEventListener('click', refreshGeolocationLive);
+      document.getElementById('btnModuleGeo').addEventListener('click', refreshGeolocationLive);
+
       document.getElementById('btnRescan').addEventListener('click', () => runAudit(true));
-
-      document.getElementById('btnShowThreat').addEventListener('click', () => {
-        if (realTelemetry) openThreatModal(evaluateAudit(realTelemetry, simMode));
-      });
-
+      document.getElementById('btnShowThreat').addEventListener('click', () => { if (realData) openThreatModal(evaluateAudit(realData, simMode)); });
       document.getElementById('btnTestModal').addEventListener('click', () => {
-        if (!realTelemetry) return;
-        const current = evaluateAudit(realTelemetry, simMode);
-        openThreatModal(current.showModal ? current : evaluateAudit(realTelemetry, 'yandex'));
+        if (!realData) return;
+        const cur = evaluateAudit(realData, simMode);
+        openThreatModal(cur.showModal ? cur : evaluateAudit(realData, 'yandex'));
       });
 
       document.getElementById('modalCloseBtn').addEventListener('click', closeThreatModal);
       document.getElementById('modalDismissBtn').addEventListener('click', closeThreatModal);
-      document.getElementById('threatModal').addEventListener('click', (e) => {
-        if (e.target.id === 'threatModal') closeThreatModal();
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeThreatModal();
-      });
+      document.getElementById('threatModal').addEventListener('click', (e) => { if (e.target.id === 'threatModal') closeThreatModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeThreatModal(); });
 
       document.getElementById('btnCopyReport').addEventListener('click', () => {
-        if (!realTelemetry) return;
-        const a = evaluateAudit(realTelemetry, simMode);
-        const d = a.data;
+        if (!realData) return;
+        const a = evaluateAudit(realData, simMode), d = a.data;
         const txt = [
           `AURA.SYS AUDIT — ${a.score}% (${a.verdict})`,
           `Браузер: ${d.browser.name} ${d.browser.version} | ${d.browser.os}`,
           `IP: ${d.network.ipData.ip} (${d.network.ipData.country}, ${d.network.ipData.isp})`,
-          `GPU: ${d.gpu.renderer}`,
-          `WebRTC: ${d.webrtc.status}`,
-          `Canvas: ${d.fp.canvasHash} | Audio: ${d.fp.audioHash}`,
+          `VPN/Geo: ${a.vpn.vpnTitle} (${a.vpn.vpnDetail})`,
+          `AdBlock: ${d.shields.adblockLabel}`,
+          `GPU: ${d.gpu.renderer} | WebRTC: ${d.webrtc.status}`,
           `Device ID: ${d.deviceId}`
         ].join('\n');
         navigator.clipboard?.writeText(txt).then(() => toast('Сводка скопирована'));
       });
 
       document.getElementById('btnExportJson').addEventListener('click', () => {
-        if (!realTelemetry) return;
-        const audit = evaluateAudit(realTelemetry, simMode);
+        if (!realData) return;
+        const audit = evaluateAudit(realData, simMode);
         const blob = new Blob([JSON.stringify(audit, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
-        a.href = url;
-        a.download = `aura-audit-${Date.now()}.json`;
-        a.click();
+        a.href = url; a.download = `aura-audit-${Date.now()}.json`; a.click();
         URL.revokeObjectURL(url);
-        toast('Отчёт экспортирован в JSON');
+        toast('JSON-отчёт скачан');
       });
 
       if (window.speechSynthesis && window.speechSynthesis.onvoiceschanged !== undefined) {
         window.speechSynthesis.onvoiceschanged = () => {
-          if (realTelemetry) {
-            realTelemetry.locale = collectFontsAndLocale();
-            renderUI(evaluateAudit(realTelemetry, simMode));
+          if (realData) {
+            realData.locale = collectFontsAndLocale();
+            renderUI(evaluateAudit(realData, simMode));
           }
         };
       }
